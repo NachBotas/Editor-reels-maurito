@@ -5,14 +5,14 @@
 <canvas id="c" width="720" height="1280"></canvas>
 <script type="module">
 const W = 720, H = 1280;
-const c = document.getElementById('c'); const ctx = c.getContext('2d');
+const c = document.getElementById('c'); const HD = new URLSearchParams(location.search).get('hd') ? 1.5 : 1; c.width = 720 * HD; c.height = 1280 * HD; const ctx = c.getContext('2d');
 const style = new URLSearchParams(location.search).get('s');
 const mod = await import(`./styles/${style}.js`);
 await document.fonts.load('900 40px Inter'); await document.fonts.load('600 40px Inter');
 await document.fonts.load('700 40px "JetBrains Mono"'); await document.fonts.load('italic 700 40px Carlito');
 if (mod.init) await mod.init();
 window.renderFrame = (t) => {
-  ctx.save(); ctx.clearRect(0, 0, W, H); mod.render(ctx, t, W, H); ctx.restore();
+  ctx.save(); ctx.setTransform(HD, 0, 0, HD, 0, 0); ctx.clearRect(0, 0, W, H); mod.render(ctx, t, W, H); ctx.restore();
   return c.toDataURL('image/png');
 };
 window.ready = true;
