@@ -77,7 +77,7 @@ const Captions: React.FC<{t: number}> = ({t}) => {
   let cur: {w: string; key: boolean; on: boolean}[] = [];
   for (const ph of P) {
     if (t < ph.s || t > ph.e + 0.25) continue; const words = ph.text.split(' '); const tot = words.reduce((a, w) => a + w.length + 1, 0); let acc = 0;
-    const timed = words.map(w => { const s = ph.s + (acc / tot) * (ph.e - ph.s); acc += w.length + 1; return {w, s}; });
+    const timed = (ph as any).words ? (ph as any).words.map((x: any) => ({w: x.w, s: x.s})) : words.map(w => { const s = ph.s + (acc / tot) * (ph.e - ph.s); acc += w.length + 1; return {w, s}; });
     let idx = timed.findIndex((x, i) => t >= x.s && (i === timed.length - 1 || t < timed[i + 1].s)); if (idx < 0) idx = 0;
     const start = Math.floor(idx / 3) * 3; cur = timed.slice(start, start + 3).map(x => ({w: x.w, key: ph.key.some(k => x.w.toLowerCase().includes(k)), on: t >= x.s}));
   }
