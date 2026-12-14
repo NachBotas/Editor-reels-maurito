@@ -17,3 +17,5 @@ La máquina de Claude Code en la nube es temporal: se borra cuando la sesión qu
 5. Subir el resultado y el código a `reels/<nombre>/`.
 
 Estilo visual: fondo beige con bokeh, tarjetas blancas redondeadas, Inter 900 + serif itálica naranja (#e0643a) de acento, subtítulos palabra por palabra, CTA tipo "Comentá «PALABRA»" con pill naranja.
+
+Estilo preferido para reels de público adulto: **vector plano editorial**, ver `estilos-animacion/vector-plano/ESTILO.md`. No usar cartoon de contorno grueso.

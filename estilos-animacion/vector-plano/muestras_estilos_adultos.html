@@ -1,0 +1,78 @@
+<!doctype html><html><body style="margin:0;background:#111"><canvas id="c" width="3240" height="1920"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+const F=(w,s)=>x.font=`${w} ${s}px Inter`;
+function rr(X,Y,W,H,r,fill,st,lw){x.beginPath();x.roundRect(X,Y,W,H,r);if(fill){x.fillStyle=fill;x.fill()}if(st){x.strokeStyle=st;x.lineWidth=lw||2;x.stroke()}}
+function grain(X,W,a){for(let i=0;i<60000;i++){x.fillStyle=`rgba(${Math.random()<.5?0:255},${Math.random()<.5?0:255},${Math.random()<.5?0:255},${a})`;x.fillRect(X+Math.random()*W,Math.random()*1920,2,2)}}
+// flat geometric Nico (no outlines)
+function nico(cx,cy,s,pal){x.save();x.translate(cx,cy);x.scale(s,s);
+ x.fillStyle=pal.pants;x.beginPath();x.roundRect(-55,240,48,230,20);x.roundRect(7,240,48,230,20);x.fill();
+ x.fillStyle=pal.shoe;x.beginPath();x.roundRect(-70,455,66,28,14);x.roundRect(4,455,66,28,14);x.fill();
+ x.fillStyle=pal.tee;x.beginPath();x.moveTo(-95,10);x.quadraticCurveTo(0,-20,95,10);x.lineTo(85,260);x.lineTo(-85,260);x.closePath();x.fill();
+ x.fillStyle=pal.teeS;x.beginPath();x.moveTo(20,0);x.quadraticCurveTo(95,10,95,10);x.lineTo(85,260);x.lineTo(30,260);x.closePath();x.fill();
+ // arms: one on hip, one pointing up-right
+ x.strokeStyle=pal.tee;x.lineCap='round';x.lineWidth=46;x.beginPath();x.moveTo(-85,40);x.lineTo(-130,140);x.lineTo(-80,210);x.stroke();
+ x.beginPath();x.moveTo(85,40);x.lineTo(150,-20);x.lineTo(190,-110);x.stroke();
+ x.fillStyle=pal.skin;x.beginPath();x.arc(195,-128,24,0,7);x.arc(-78,215,22,0,7);x.fill();
+ x.fillStyle=pal.skin;x.fillRect(-24,-40,48,50);
+ x.beginPath();x.roundRect(-72,-210,144,180,[60,60,70,70]);x.fill();
+ x.fillStyle=pal.skinS;x.beginPath();x.roundRect(10,-210,62,180,[0,60,70,0]);x.fill();
+ x.fillStyle=pal.beard;x.globalAlpha=.55;x.beginPath();x.moveTo(-72,-110);x.quadraticCurveTo(-70,-28,0,-28);x.quadraticCurveTo(70,-28,72,-110);x.quadraticCurveTo(40,-70,0,-72);x.quadraticCurveTo(-40,-70,-72,-110);x.fill();x.globalAlpha=1;
+ x.fillStyle=pal.hair;x.beginPath();x.moveTo(-76,-140);x.quadraticCurveTo(-80,-215,-20,-228);x.quadraticCurveTo(20,-252,60,-232);x.quadraticCurveTo(84,-210,76,-140);x.quadraticCurveTo(70,-185,20,-190);x.quadraticCurveTo(-40,-192,-76,-140);x.fill();
+ x.fillStyle=pal.ink;x.beginPath();x.arc(-28,-128,7,0,7);x.arc(30,-128,7,0,7);x.fill();
+ x.strokeStyle=pal.ink;x.lineWidth=6;x.beginPath();x.moveTo(-42,-150);x.lineTo(-14,-153);x.moveTo(16,-153);x.lineTo(44,-150);x.stroke();
+ x.lineWidth=5;x.beginPath();x.moveTo(-18,-80);x.quadraticCurveTo(0,-68,18,-80);x.stroke();
+ x.restore()}
+// =============== 1. EDITORIAL FLAT
+(()=>{const X=0;x.save();x.beginPath();x.rect(X,0,1080,1920);x.clip();
+ x.fillStyle='#ece4d6';x.fillRect(X,0,1080,1920);
+ x.fillStyle='#d9cbb3';x.beginPath();x.arc(X+820,520,330,0,7);x.fill();
+ x.fillStyle='#1f3a34';x.fillRect(X,1450,1080,470);
+ F(900,92);x.fillStyle='#1f2420';x.textAlign='left';x.fillText('El problema',X+80,230);x.fillStyle='#c4572f';x.font='italic 700 104px Georgia';x.fillText('no es el tráfico.',X+80,340);
+ // funnel chart
+ const bars=[[100,'#1f3a34'],[62,'#2f5a50'],[28,'#c4572f'],[2,'#c4572f']];const lab=['Impresiones','Visitas','Carrito','Compran'];
+ bars.forEach((b,i)=>{const w=60+b[0]*5.4;x.fillStyle=b[1];x.beginPath();x.roundRect(X+80,480+i*120,w,84,10);x.fill();F(800,30);x.fillStyle=i<2?'#ece4d6':'#fff';if(w>200)x.fillText(lab[i],X+104,532+i*120);F(900,34);x.fillStyle='#1f2420';x.fillText(b[0]+'%'+(w>200?'':'  '+lab[i]),X+100+w,532+i*120)});
+ nico(X+760,1050,1.05,{tee:'#e9c46a',teeS:'#d4ad52',pants:'#2b3a4a',shoe:'#f4f1ea',skin:'#e6b896',skinS:'#d8a682',beard:'#4a382e',hair:'#2a211c',ink:'#1f2420'});
+ rr(X+80,1560,920,190,24,'#ece4d6');F(800,40);x.fillStyle='#1f2420';x.fillText('De cada 100 visitas,',X+130,1640);x.fillStyle='#c4572f';F(900,56);x.fillText('compran 2.',X+130,1710);
+ grain(X,1080,.05);x.restore();
+ F(800,40);x.fillStyle='#fff';x.textAlign='center';})();
+// =============== 2. DARK PREMIUM
+(()=>{const X=1080;x.save();x.beginPath();x.rect(X,0,1080,1920);x.clip();
+ const g=x.createLinearGradient(X,0,X,1920);g.addColorStop(0,'#0d1117');g.addColorStop(1,'#111a14');x.fillStyle=g;x.fillRect(X,0,1080,1920);
+ const r=x.createRadialGradient(X+760,700,0,X+760,700,600);r.addColorStop(0,'rgba(60,220,130,.28)');r.addColorStop(1,'rgba(60,220,130,0)');x.fillStyle=r;x.fillRect(X,0,1080,1920);
+ x.strokeStyle='rgba(255,255,255,.05)';x.lineWidth=2;for(let i=0;i<1080;i+=60){x.beginPath();x.moveTo(X+i,0);x.lineTo(X+i,1920);x.stroke()}for(let j=0;j<1920;j+=60){x.beginPath();x.moveTo(X,j);x.lineTo(X+1080,j);x.stroke()}
+ F(900,92);x.textAlign='left';x.fillStyle='#fff';x.fillText('ROAS',X+80,230);x.fillStyle='#3ddc84';x.fillText('7×',X+370,230);F(500,40);x.fillStyle='rgba(255,255,255,.6)';x.fillText('La cuenta que nadie te explica',X+80,300);
+ rr(X+80,380,920,520,36,'rgba(255,255,255,.06)','rgba(255,255,255,.14)',2);
+ F(600,30);x.fillStyle='rgba(255,255,255,.55)';x.fillText('Ventas por publicidad · 7 días',X+130,450);F(900,84);x.fillStyle='#fff';x.fillText('$ 1.240.000',X+130,550);
+ x.strokeStyle='#3ddc84';x.lineWidth=7;x.beginPath();const pts=[0,10,6,22,18,34,30,52,48,70,66,92];pts.forEach((v,i)=>{const px=X+130+i*75,py=840-v*2.6;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
+ x.lineTo(X+130+11*75,860);x.lineTo(X+130,860);x.fillStyle='rgba(61,220,132,.12)';x.fill();
+ [['Presupuesto','20%'],['ROAS','7'],['TACOS','9,6%']].forEach((m,i)=>{rr(X+80+i*312,940,290,170,26,'rgba(255,255,255,.06)','rgba(255,255,255,.12)',2);F(600,28);x.fillStyle='rgba(255,255,255,.55)';x.fillText(m[0],X+110+i*312,995);F(900,62);x.fillStyle=i==1?'#3ddc84':'#fff';x.fillText(m[1],X+110+i*312,1075)});
+ nico(X+560,1370,0.95,{tee:'#ffe600',teeS:'#e0c800',pants:'#1c2533',shoe:'#e8e8e8',skin:'#e6b896',skinS:'#cf9c78',beard:'#3a2a22',hair:'#1a1310',ink:'#121212'});
+ rr(X+120,1700,840,120,60,'#3ddc84');F(900,52);x.fillStyle='#0d1117';x.textAlign='center';x.fillText('Comentá «ROAS»',X+540,1778);
+ x.restore()})();
+// =============== 3. ISOMETRIC
+(()=>{const X=2160;x.save();x.beginPath();x.rect(X,0,1080,1920);x.clip();
+ x.fillStyle='#f3f1ec';x.fillRect(X,0,1080,1920);
+ F(900,88);x.textAlign='left';x.fillStyle='#1d1d1f';x.fillText('Tu stock,',X+80,230);x.fillStyle='#e0643a';x.font='italic 700 100px Georgia';x.fillText('trabajando solo.',X+80,340);
+ const iso=(gx,gy,gz)=>[X+540+(gx-gy)*70,1040+(gx+gy)*40-gz*80];
+ function cube(gx,gy,gz,top,l,r2,h=1){const p=(a,b,c)=>iso(a,b,c);const P=[p(gx,gy,gz+h),p(gx+1,gy,gz+h),p(gx+1,gy+1,gz+h),p(gx,gy+1,gz+h),p(gx+1,gy,gz),p(gx+1,gy+1,gz),p(gx,gy+1,gz)];
+  x.fillStyle=top;x.beginPath();[0,1,2,3].forEach((k,i)=>i?x.lineTo(...P[k]):x.moveTo(...P[k]));x.fill();
+  x.fillStyle=r2;x.beginPath();x.moveTo(...P[1]);x.lineTo(...P[2]);x.lineTo(...P[5]);x.lineTo(...P[4]);x.fill();
+  x.fillStyle=l;x.beginPath();x.moveTo(...P[3]);x.lineTo(...P[2]);x.lineTo(...P[5]);x.lineTo(...P[6]);x.fill()}
+ for(let i=-4;i<5;i++)for(let j=-4;j<5;j++)cube(i,j,-0.15,(i+j)%2?'#e4e0d8':'#ebe8e1','#d6d1c6','#cfc9bd',0.15);
+ // shelves of boxes
+ for(let i=-3;i<0;i++)for(let z=0;z<3;z++)cube(i,-3,z*0.9,'#e8b26c','#c98d45','#d89c52',0.8);
+ for(let j=-1;j<2;j++)for(let z=0;z<2;z++)cube(-3,j,z*0.9,'#e8b26c','#c98d45','#d89c52',0.8);
+ // conveyor
+ for(let i=0;i<4;i++)cube(i,1,0,'#4a4f5c','#30343d','#3b404b',0.35);
+ [[0.15,1.1],[1.3,1.1],[2.5,1.1]].forEach(b=>cube(b[0],b[1],0.35,'#ffe600','#d6bf00','#e6cf00',0.6));
+ // truck
+ // tags
+ rr(X+90,1340,420,120,24,'#fff');F(700,30);x.fillStyle='#7a7a80';x.fillText('Despachados hoy',X+120,1390);F(900,50);x.fillStyle='#1d1d1f';x.fillText('148',X+120,1440);
+ rr(X+570,1340,420,120,24,'#1d1d1f');F(700,30);x.fillStyle='#bbb';x.fillText('Llega',X+600,1390);F(900,50);x.fillStyle='#ffe600';x.fillText('HOY ⚡',X+600,1440);
+ nico(X+880,1060,0.5,{tee:'#ffe600',teeS:'#e0c800',pants:'#2b3a4a',shoe:'#fff',skin:'#e6b896',skinS:'#d8a682',beard:'#4a382e',hair:'#2a211c',ink:'#1d1d1f'});
+ rr(X+120,1700,840,120,60,'#e0643a');F(900,52);x.fillStyle='#fff';x.textAlign='center';x.fillText('Comentá «FULL»',X+540,1778);
+ x.restore()})();
+// labels
+[['1 · Editorial plano',0],['2 · Dark premium',1080],['3 · Isométrico',2160]].forEach(l=>{rr(l[1]+30,30,430,70,35,'rgba(0,0,0,.75)');F(800,34);x.fillStyle='#fff';x.textAlign='left';x.fillText(l[0],l[1]+60,78)});
+</script></body></html>
