@@ -23,3 +23,12 @@ Para reels que mira un adulto de ~30 años. Serio, limpio, nada infantil. Es el 
 - Movimientos suaves, nada exagerado: entradas con ease, barras que crecen, números que cuentan.
 - Efectos sobrios: clics, whoosh suaves, golpe grave en los momentos fuertes. Nada de boing ni bocinas.
 - No usar el estilo cartoon de contorno grueso: a Nacho no le gusta para este público.
+
+## Paleta preferida: amarillo + cartón (la que más le gustó a Nacho)
+Misma forma de dibujar (vector plano sin contornos), con los colores de la muestra isométrica:
+- fondo blanco cálido `#f3f1ec`, círculo de apoyo `#ece6db`
+- amarillo `#ffe600` (remera del personaje, etiquetas positivas, acentos)
+- cajas de cartón `#e8b26c` / sombra `#c98d45` / tapa `#d89c52` (el producto se dibuja como caja)
+- tinta y tarjetas oscuras `#1d1d1f`, tarjetas blancas `#ffffff`
+- terracota `#e0643a` para el acento serif y lo negativo
+- piso claro `#e4e0d8` (sin banda oscura)
