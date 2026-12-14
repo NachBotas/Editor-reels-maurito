@@ -1,0 +1,19 @@
+# Editor de reels (Nacho)
+
+Responder siempre en español rioplatense. Nacho edita reels y ads para educadores de trading (Alan Miqueas y otros).
+
+## Regla número uno
+La máquina de Claude Code en la nube es temporal: se borra cuando la sesión queda sin uso.
+**Todo lo que sirva para después se sube a este repo (commit + push) en el momento.** Lo privado (consultorías, transcripciones de clientes) va en `trabajo/`, que no se sube.
+
+## Al arrancar una sesión nueva
+`bash instalar.sh` (ffmpeg, Remotion, three.js, Whisper, SpeechBrain, yt-dlp). Ver `HERRAMIENTAS.md`.
+
+## Reels animados (el flujo que usamos)
+1. Guion con el método de la skill `videos-explicativos` (gancho → contexto → mecanismo 2–4 pasos → giro → cierre; 90–120 palabras; 3 ganchos para elegir). Esperar el OK.
+2. Voz: ElevenLabs, voz fija **Nahuel** (`AYsCmpDhPcHnzDaY1aUt`) → `python herramientas/voz_elevenlabs.py guion.txt salida/`. La clave está guardada en el entorno (proxy); nunca pedirla ni escribirla en archivos.
+3. Animación: `plantilla-reel/` (Remotion). Personaje: `plantilla-reel/src/trader.js` (`drawTrader`). Cada animación anclada a la palabra de `words.json`. Algo nuevo cada 1–2 s, efecto de sonido en cada cambio.
+4. Export: `bash herramientas/render.sh salida.mp4` (1080×1920, audio −14 LUFS).
+5. Subir el resultado y el código a `reels/<nombre>/`.
+
+Estilo visual: fondo beige con bokeh, tarjetas blancas redondeadas, Inter 900 + serif itálica naranja (#e0643a) de acento, subtítulos palabra por palabra, CTA tipo "Comentá «PALABRA»" con pill naranja.

@@ -1,0 +1,8 @@
+node_modules/
+.venv/
+**/out/
+plantilla-reel/public/*.wav
+plantilla-reel/public/sfx/
+*.pyc
+__pycache__/
+trabajo/
