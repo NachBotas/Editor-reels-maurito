@@ -1,0 +1,9 @@
+Claude te arma un indicador que te marca dónde entrar... todos los días.
+Sin llenar el gráfico de líneas. Sin adivinar.
+Paso uno: abrí Claude y pegá este prompt.
+Paso dos: copiá el código que te devuelve.
+Paso tres: andá a TradingView, abrí el Pine Editor, pegalo... y tocá "Agregar al gráfico".
+Y listo. Ahora el gráfico te marca tres cosas: dónde el precio se acumula... dónde barre los stops... y dónde arranca la expansión.
+Si están las tres, entrás. Si falta una, no hay trade.
+Y sirve igual para el oro, el Nasdaq... o Forex.
+Si querés el indicador, comentá INDICADOR y te mando el prompt y el tutorial completo para instalarlo.
