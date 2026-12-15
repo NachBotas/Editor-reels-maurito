@@ -10,9 +10,9 @@ def load(d, txt):
     assert k == len(W), (k, len(W)); return out, sr
 A, sr = load('v_alan', 'alan.txt'); C, _ = load('v_claude', 'claude.txt')
 # order + the silent action beats (seconds of action BEFORE the line)
-order = [('A', 0, 1.6, 'try1'), ('A', 1, 1.7, 'try2'), ('A', 2, 2.0, 'try3'), ('C', 0, 0.5, 'talk'), ('A', 3, 0.25, 'talk'), ('C', 1, 0.25, 'talk'),
-         ('A', 4, 0.25, 'talk'), ('C', 2, 0.3, 'talk'), ('C', 3, 0.25, 'talk'), ('C', 4, 0.2, 'talk'), ('A', 5, 2.4, 'win'), ('C', 5, 0.3, 'win'),
-         ('A', 6, 0.25, 'win'), ('C', 6, 0.3, 'cta')]
+order = [('A', 0, 0.9, 'try1'), ('A', 1, 1.1, 'try2'), ('A', 2, 1.3, 'try3'), ('C', 0, 0.3, 'talk'), ('A', 3, 0.1, 'talk'), ('C', 1, 0.1, 'talk'),
+         ('A', 4, 0.1, 'talk'), ('C', 2, 0.15, 'talk'), ('C', 3, 0.1, 'talk'), ('C', 4, 0.1, 'talk'), ('A', 5, 1.5, 'win'), ('C', 5, 0.12, 'win'),
+         ('A', 6, 0.1, 'win'), ('C', 6, 0.15, 'cta')]
 t = 0.0; buf = []; segs = []
 for who, i, gap, beat in order:
     seg = (A if who == 'A' else C)[i]; t += gap

@@ -222,7 +222,7 @@ export function buildScene(TL) {
   }
 
   // ---------- camera shots
-  function shot(t) {
+  function baseShot(t) {
     const seg = segAt(t);
     const two = (k) => ({p: V(lerp(2.2, 1.6, k), lerp(6.2, 5.8, k), lerp(17, 14.5, k)), l: V(-0.8, 3.9, -0.4), f: 42, r: 0});
     if (t < K.try2) return two(eo(prog(t, 0, K.try2)));
@@ -235,6 +235,41 @@ export function buildScene(TL) {
     const who = seg ? seg.who : (t < K.win ? 'C' : 'A'); const loc = seg ? prog(t, seg.start, seg.end + 0.3) : 0.5;
     if (who === 'C') return {p: V(lerp(2.7, 2.5, loc), lerp(4.0, 3.95, loc), lerp(6.6, 6.1, loc)), l: V(-0.15, 3.4, 0.1), f: 34, r: 0};
     return {p: V(lerp(1.7, 1.5, loc), lerp(5.8, 5.7, loc), lerp(10.6, 9.9, loc)), l: V(-1.3, 4.5, 0.6), f: 36, r: 0};
+  }
+
+  // ---------- editing: a cut every ~1.1–1.9 s, alternating angles
+  const MON = V(1.1, 3.95, -1.9);
+  const CUTS = (() => { const cand = [0]; for (let x = 0.9; x < K.talk; x += 1.1) cand.push(x);
+    TL.segs.forEach(s => { cand.push(s.start - 0.04); s.words.forEach(w => cand.push(w.s - 0.03)); });
+    [K.talk, K.explain, K.indicador, K.acum, K.manip, K.expan, K.win, K.winTalk, K.cta, K.try2, K.try3].forEach(x => cand.push(x));
+    cand.sort((a, b) => a - b); const out = [0];
+    for (const x of cand) { const last = out[out.length - 1]; if (x - last >= 1.05) { while (x - out[out.length - 1] > 2.1) out.push(out[out.length - 1] + 1.5); out.push(x); } }
+    return out; })();
+  const shk = (t, a) => V(Math.sin(t * 2.1) * 0.6 + Math.sin(t * 5.3) * 0.3, Math.sin(t * 1.7 + 1) * 0.5 + Math.sin(t * 4.1) * 0.25, Math.sin(t * 2.6 + 2) * 0.4).multiplyScalar(a);
+  const SHOTS = {
+    faceA: (k) => ({p: V(lerp(1.0, 0.8, k), 5.0, lerp(6.2, 5.6, k)), l: V(-1.4, 4.3, 1.2), f: 48}),
+    mon: (k) => ({p: V(lerp(2.9, 2.6, k), 4.35, lerp(3.6, 3.0, k)), l: MON, f: 40}),
+    monClose: (k) => ({p: V(lerp(2.0, 1.75, k), 4.05, lerp(1.6, 1.1, k)), l: V(0.95, 3.95, -1.9), f: 36}),
+    buddy: (k) => ({p: V(lerp(1.85, 1.6, k), 3.85, lerp(4.6, 4.1, k)), l: V(-0.3, 3.5, 0.15), f: 34}),
+  };
+  function shot(t) {
+    const b = baseShot(t);
+    let i = 0; while (i + 1 < CUTS.length && CUTS[i + 1] <= t) i++;
+    const c0 = CUTS[i], c1 = CUTS[i + 1] ?? c0 + 2, k = prog(t, c0, c1);
+    if (t >= K.cta) { b.p.add(shk(t, 0.025)); return b; }
+    if (t >= K.win && t < K.winTalk) { const v = ['base', 'monClose', 'buddy', 'faceA'][i % 4]; const s = v === 'base' ? b : SHOTS[v](k); s.p.add(shk(t, 0.06)); return s; }
+    const seg = segAt(t); let v;
+    if (t < K.talk) v = ['base', 'mon', 'faceA', t >= K.try3 ? 'mon' : 'monClose', 'base', 'faceA'][i % 6];
+    else if (t >= K.explain && t < K.win) v = ['mon', 'monClose', 'base', 'faceA', 'mon', 'monClose'][i % 6];
+    else v = ['base', 'punch', 'react', 'base', 'mon', 'punch', 'react'][i % 7];
+    if ((t >= K.smart && t < K.explain) && i % 3 === 1) v = 'monClose';
+    let s;
+    if (v === 'base') { s = b; s.f *= lerp(1, 0.94, k); }
+    else if (v === 'punch') { s = b; s.f *= lerp(0.74, 0.68, k); }
+    else if (v === 'react') { const who = seg ? seg.who : 'C'; s = who === 'C' ? SHOTS.faceA(k) : SHOTS.buddy(k); }
+    else s = SHOTS[v](k);
+    const night = t >= K.try3 && t < K.talk; s.p.add(shk(t, night ? 0.05 : 0.03));
+    return s;
   }
 
   function update(t) {
