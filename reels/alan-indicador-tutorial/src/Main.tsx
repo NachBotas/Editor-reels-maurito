@@ -1,5 +1,5 @@
-import React, {useEffect, useRef} from 'react';
-import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import React, {useEffect, useRef, useState} from 'react';
+import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig, delayRender, continueRender} from 'remotion';
 // @ts-ignore
 import {prog, easeOut, easeBack, easeInOut, clamp, rng} from './util.js';
 import WORDS from './words.json';
@@ -30,7 +30,8 @@ const S: Record<string, number[]> = {
 const KEY = /indicador|prompt|tradingview|pine|acumula|barre|stops|expansi|entr[aá]s|trade|oro|nasdaq|forex|tutorial/i;
 
 const EV: {t: number; f: string; v?: number; p?: number}[] = [
-  {t: 0.02, f: 'whoosh-medio-1', v: .5, p: .4}, {t: 1.0, f: 'pop-1', v: .4}, {t: 1.5, f: 'pop-2', v: .4}, {t: 2.0, f: 'pop-3', v: .4},
+  {t: 0.02, f: 'whoosh-medio-1', v: .45, p: .5}, {t: 0.04, f: 'pop-burbuja', v: .45}, {t: 0.2, f: 'pop-doble', v: .4}, {t: 0.42, f: 'swish-arriba', v: .35, p: .3}, {t: 0.6, f: 'swoosh-texto-2', v: .3}, {t: 0.98, f: 'correcto-2', v: .35, p: .4},
+  {t: T.marca - 0.06, f: 'whoosh-corto-3', v: .4}, {t: T.marca + 0.15, f: 'pop-1', v: .4}, {t: T.marca + 0.45, f: 'pop-2', v: .4}, {t: T.marca + 0.75, f: 'pop-3', v: .4},
   ...[0, 1, 2, 3, 4, 5, 6].map(i => ({t: T.todos + i * 0.09, f: 'tick-' + (1 + i % 3), v: .3})),
   {t: T.sin - 0.05, f: 'whoosh-corto-1', v: .45}, {t: T.sin + 0.1, f: 'teclado-rafaga-corta', v: .25}, {t: T.lineas, f: 'error-1', v: .3, p: .5}, {t: T.adivinar, f: 'swish-abajo', v: .4},
   {t: T.paso1 - 0.05, f: 'whoosh-medio-2', v: .45, p: .4}, {t: T.abri, f: 'click-suave', v: .45}, {t: T.pega, f: 'teclado-rafaga-media', v: .3}, {t: T.prompt + 0.35, f: 'tecla-enter', v: .45},
@@ -46,6 +47,22 @@ const EV: {t: number; f: string; v?: number; p?: number}[] = [
 ];
 
 // ---------- helpers
+const IMGS: Record<string, HTMLImageElement> = {};
+function icon(ctx: C, k: string, x: number, y: number, sz: number, shadow = true) { const im = IMGS[k]; if (!im) return; if (shadow) { ctx.fillStyle = 'rgba(60,45,25,0.16)'; rr(ctx, x - sz / 2 + sz * 0.03, y - sz / 2 + sz * 0.07, sz, sz, sz * 0.23); ctx.fill(); } ctx.drawImage(im, x - sz / 2, y - sz / 2, sz, sz * im.height / im.width); }
+// opening: Claude <-> TradingView connected
+function sLink(ctx: C, t: number) {
+  const out = easeInOut(prog(t, T.marca - 0.15, T.marca + 0.15)); if (out >= 1) return;
+  ctx.save(); ctx.globalAlpha *= 1 - out; ctx.translate(CX, 560); ctx.scale(1 - out * 0.25, 1 - out * 0.25);
+  const sep = easeOut(prog(t, 0.32, 0.62)); const dx = 70 + 120 * sep; const SZ = 200;
+  // dotted link + travelling dot
+  const lp = prog(t, 0.5, 0.8); if (lp > 0) { ctx.strokeStyle = '#cfc6b6'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.setLineDash([2, 18]); ctx.beginPath(); ctx.moveTo(-dx + SZ / 2 + 12, 0); ctx.lineTo(-dx + SZ / 2 + 12 + (2 * dx - SZ - 24) * easeOut(lp), 0); ctx.stroke(); ctx.setLineDash([]);
+    const tr = (t - 0.55) / 0.5; if (tr > 0) { const ph = tr % 2 < 1 ? tr % 1 : 1 - tr % 1; const xx = -dx + SZ / 2 + 12 + (2 * dx - SZ - 24) * easeInOut(ph); ctx.fillStyle = YEL; ctx.beginPath(); ctx.arc(xx, 0, 15, 0, 7); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); } }
+  const p1 = easeBack(prog(t, 0.0, 0.32)), p2 = easeBack(prog(t, 0.16, 0.48));
+  if (p1 > 0) { ctx.save(); ctx.translate(-dx, -Math.sin(Math.max(0, t - 1.0) * 5) * 6 * prog(t, 1.0, 1.1)); ctx.scale(p1, p1); ctx.rotate((1 - sep) * -0.12); icon(ctx, 'claude', 0, 0, SZ); ctx.restore(); }
+  if (p2 > 0) { ctx.save(); ctx.translate(dx, -Math.sin(Math.max(0, t - 1.05) * 5) * 6 * prog(t, 1.05, 1.15)); ctx.scale(p2, p2); ctx.rotate((1 - sep) * 0.12); icon(ctx, 'tv', 0, 0, SZ); ctx.restore(); }
+  const c = easeBack(prog(t, 0.95, 1.22)); if (c > 0) { ctx.save(); ctx.translate(0, 168); ctx.scale(c, c); ctx.fillStyle = GREEN; rr(ctx, -128, -30, 256, 60, 30); ctx.fill(); check(ctx, -92, 0, 17, 1, '#ffffff22'); label(ctx, 'Conectado', 18, 10, 28, '#fff', 800); ctx.restore(); }
+  ctx.restore();
+}
 function font(ctx: C, w: number, s: number) { ctx.font = `${w} ${s}px Inter`; }
 function serif(ctx: C, s: number) { ctx.font = `italic 400 ${s}px "DejaVu Serif"`; }
 function mono(ctx: C, s: number, w = 500) { ctx.font = `${w} ${s}px "JetBrains Mono"`; }
@@ -120,7 +137,8 @@ function stepBadge(ctx: C, t: number, a: number, n: number) { enter(ctx, t, a, 6
 
 // ---------- scenes
 function sHook(ctx: C, t: number) {
-  enter(ctx, t, 0, CX, 300, () => { box(ctx, -300, 0, 600, 430); zoneChart(ctx, -280, 20, 560, 300, t, [1.0, 1.5, 2.0]);
+  sLink(ctx, t); if (t < T.marca - 0.1) return;
+  enter(ctx, t, T.marca - 0.1, CX, 300, () => { box(ctx, -300, 0, 600, 430); zoneChart(ctx, -280, 20, 560, 300, t, [T.marca + 0.15, T.marca + 0.45, T.marca + 0.75]);
     label(ctx, 'Todos los días', -280, 372, 24, MUTED, 700, 'left'); ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach((d, i) => { const on = prog(t, T.todos + i * 0.09, T.todos + i * 0.09 + 0.15); check(ctx, -40 + i * 50, 364, 19, on, YEL === YEL ? GREEN : GREEN); label(ctx, d, -40 + i * 50, 412, 15, MUTED, 700); }); });
 }
 function sCtx(ctx: C, t: number) {
@@ -133,7 +151,7 @@ const PROMPT = ['Creá un indicador en Pine Script', 'para TradingView que marqu
 function sP1(ctx: C, t: number) {
   stepBadge(ctx, t, S.p1[0] + 0.1, 1);
   enter(ctx, t, T.abri - 0.1, CX, 300, () => { box(ctx, -300, 0, 600, 470);
-    ctx.fillStyle = SAND; rr(ctx, -300, 0, 600, 70, [24, 24, 0, 0]); ctx.fill(); chatIcon(ctx, -258, 35, 20); label(ctx, 'Claude', -226, 44, 26, INK, 800, 'left');
+    ctx.fillStyle = SAND; rr(ctx, -300, 0, 600, 70, [24, 24, 0, 0]); ctx.fill(); icon(ctx, 'claude', -256, 35, 44, false); label(ctx, 'Claude', -222, 44, 26, INK, 800, 'left');
     const total = PROMPT.join(' ').length; const n = Math.floor(total * clamp((t - T.pega) / (T.prompt + 0.3 - T.pega))); let left = n;
     ctx.fillStyle = '#f1ece2'; rr(ctx, -270, 96, 540, 300, 20); ctx.fill(); mono(ctx, 21);
     PROMPT.forEach((ln, i) => { if (left <= 0) return; const s = ln.slice(0, left); left -= ln.length + 1; ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.fillText(s, -248, 138 + i * 37); });
@@ -146,7 +164,7 @@ function codeBlock(ctx: C, x: number, y: number, w: number, lines: number, t0: n
   for (let i = 0; i < Math.min(n, lines); i++) { const ln = CODE[i]; ctx.fillStyle = i === 0 ? '#8a8a90' : /indicator|alert/.test(ln) ? '#ffcf6b' : /acum|barre|expan/.test(ln) ? '#9fe0b4' : '#e8e4dc'; ctx.fillText(ln, x + 22, y + 44 + i * 34); } }
 function sP2(ctx: C, t: number) {
   stepBadge(ctx, t, S.p2[0] + 0.1, 2);
-  enter(ctx, t, S.p2[0] + 0.1, CX, 290, () => { box(ctx, -300, 0, 600, 470); chatIcon(ctx, -258, 40, 20); label(ctx, 'Acá tenés tu indicador:', -226, 49, 24, INK, 700, 'left');
+  enter(ctx, t, S.p2[0] + 0.1, CX, 290, () => { box(ctx, -300, 0, 600, 470); icon(ctx, 'claude', -256, 40, 44, false); label(ctx, 'Acá tenés tu indicador:', -222, 49, 24, INK, 700, 'left');
     codeBlock(ctx, -272, 86, 544, 9, S.p2[0] + 0.3, t, 17);
     const copied = t > T.copia + 0.15; const bx = 150, by = 30; ctx.fillStyle = copied ? GREEN : YEL; rr(ctx, bx - 70, by - 22, 140, 44, 22); ctx.fill(); label(ctx, copied ? 'Copiado ✓' : 'Copiar', bx, by + 8, 21, copied ? '#fff' : INK, 800);
     if (t > T.copia - 0.4) { const k = prog(t, T.copia - 0.4, T.copia); cursor(ctx, bx + 10 + 80 * (1 - easeOut(k)), by + 6 + 120 * (1 - easeOut(k)), prog(t, T.copia, T.copia + 0.08) * (1 - prog(t, T.copia + 0.12, T.copia + 0.25))); } });
@@ -154,7 +172,7 @@ function sP2(ctx: C, t: number) {
 function sP3(ctx: C, t: number) {
   stepBadge(ctx, t, S.p3[0] + 0.1, 3);
   enter(ctx, t, T.tv - 0.1, CX, 260, () => { box(ctx, -310, 0, 620, 500);
-    ctx.fillStyle = '#f7f5f0'; rr(ctx, -310, 0, 620, 56, [24, 24, 0, 0]); ctx.fill(); label(ctx, 'TradingView', -284, 37, 22, INK, 800, 'left'); tag(ctx, 210, 28, 'XAUUSD · 15m', SAND, INK, 16);
+    ctx.fillStyle = '#f7f5f0'; rr(ctx, -310, 0, 620, 56, [24, 24, 0, 0]); ctx.fill(); icon(ctx, 'tv', -268, 28, 38, false); label(ctx, 'TradingView', -238, 37, 22, INK, 800, 'left'); tag(ctx, 210, 28, 'XAUUSD · 15m', SAND, INK, 16);
     const added = t > T.agregar + 0.25; zoneChart(ctx, -292, 68, 584, 172, t, added ? [T.agregar + 0.3, T.agregar + 0.45, T.agregar + 0.6] : [99, 99, 99], 30, ZONES, true);
     // bottom panel
     const tabs = ['Notas', 'Pine Editor', 'Probador']; tabs.forEach((tb, i) => { const on = i === 1 && t > T.pine; font(ctx, 700, 18); const x = -292 + i * 150; ctx.fillStyle = on ? INK : MUTED; ctx.textAlign = 'left'; ctx.fillText(tb, x, 272); if (on) { ctx.fillStyle = YEL; ctx.fillRect(x, 282, ctx.measureText(tb).width * easeOut(prog(t, T.pine, T.pine + 0.25)), 5); } });
@@ -190,7 +208,7 @@ function sCta(ctx: C, t: number) {
     ctx.fillStyle = TERRA; rr(ctx, -250, 140, 500, 104, 52); ctx.fill(); font(ctx, 900, 58); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('«' + word.slice(0, k) + (k < 9 && Math.floor(t * 4) % 2 ? '|' : '') + '»', 0, 212);
     serif(ctx, 30); ctx.fillStyle = MUTED; ctx.fillText('y te mando', 0, 300); });
   enter(ctx, t, T.prompt2, CX - 150, 610, () => { box(ctx, -130, 0, 260, 150, 22); ctx.fillStyle = SAND; rr(ctx, -100, 24, 70, 90, 10); ctx.fill(); ctx.fillStyle = '#d5cbb9'; for (let i = 0; i < 4; i++) ctx.fillRect(-90, 44 + i * 16, 48 - (i % 2) * 14, 6); label(ctx, 'Prompt', 40, 66, 28, INK, 900); label(ctx, 'completo', 40, 98, 20, MUTED, 700); label(ctx, '+', 140, 96, 40, TERRA, 900); });
-  enter(ctx, t, T.tutorial, CX + 120, 610, () => { box(ctx, -130, 0, 260, 150, 22); ctx.fillStyle = YEL; ctx.beginPath(); ctx.arc(-64, 70, 38, 0, 7); ctx.fill(); ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(-76, 50); ctx.lineTo(-76, 90); ctx.lineTo(-44, 70); ctx.closePath(); ctx.fill(); label(ctx, 'Tutorial', 40, 66, 28, INK, 900); label(ctx, 'instalación', 40, 98, 20, MUTED, 700); });
+  enter(ctx, t, T.tutorial, CX + 120, 610, () => { box(ctx, -130, 0, 260, 150, 22); ctx.strokeStyle = '#cfc6b6'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.setLineDash([1, 9]); ctx.beginPath(); ctx.moveTo(-84, 52); ctx.lineTo(-46, 92); ctx.stroke(); ctx.setLineDash([]); icon(ctx, 'claude', -88, 48, 50); icon(ctx, 'tv', -44, 96, 50); label(ctx, 'Tutorial', 40, 66, 28, INK, 900); label(ctx, 'instalación', 40, 98, 20, MUTED, 700); });
 }
 
 // ---------- Alan (bottom right) + captions
@@ -238,7 +256,10 @@ function drawFrame(ctx: C, t: number) {
 
 export const Main: React.FC = () => {
   const frame = useCurrentFrame(); const {fps} = useVideoConfig(); const t = frame / fps; const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => { const c = ref.current; if (!c) return; const ctx = c.getContext('2d')!; ctx.setTransform(1.5, 0, 0, 1.5, 0, 0); ctx.clearRect(0, 0, W, H); drawFrame(ctx, t); }, [t]);
+  const [handle] = useState(() => delayRender('icons')); const [ready, setReady] = useState(Object.keys(IMGS).length === 2);
+  useEffect(() => { if (ready) return; Promise.all(['claude', 'tv'].map(k => new Promise<void>(res => { const im = new Image(); im.onload = () => { IMGS[k] = im; res(); }; im.src = staticFile('ic_' + k + '.png'); }))).then(() => setReady(true)); }, []);
+  useEffect(() => { const c = ref.current; if (!c) return; const ctx = c.getContext('2d')!; ctx.setTransform(1.5, 0, 0, 1.5, 0, 0); ctx.clearRect(0, 0, W, H); drawFrame(ctx, t); }, [t, ready]);
+  useEffect(() => { if (ready) continueRender(handle); }, [ready]);
   return <AbsoluteFill>
     <canvas ref={ref} width={1080} height={1920} />
     <Audio src={staticFile('voz.wav')} />
