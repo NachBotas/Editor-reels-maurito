@@ -54,3 +54,9 @@ Referencias analizadas cuadro por cuadro (diciembre 2026):
 - La palabra va detrás de la persona (recorte por cuadro con rembg `isnet-general-use`, ~1,3 s por cuadro); el pelo tapa solo la parte de abajo. La línea de abajo va **adelante** de la persona para que la cabeza no la tape.
 - Zoom: curva ease-in-out por toma (100 → 105–110 %), sin golpes.
 - Sonido: el texto entra en silencio; solo whoosh suave en los cortes y riser + deep woosh en el momento clave.
+
+## Ajuste v7: fluidez y neón (pedido de Nacho)
+- Entrada: fade (seno, 0,36 s) + desenfoque 22 px → 0 + sube 90 px (palabra) / 40 px (líneas chicas) + escala 1,06 → 1, ease-out largo de 0,5 s. Arranca 0,06 s antes de la palabra.
+- Salida: la frase anterior se va con fade + desenfoque 18 px + sube 70 px en 0,25 s mientras entra la nueva (fundido cruzado, nunca corte seco).
+- Mientras está en pantalla, la frase flota 14 px hacia arriba muy lento.
+- Neón: contorno claro de 2 px + tres brillos del mismo color (6, 22 y 48 px). Azul `rgba(120,210,255)` / `rgba(40,160,255)` / `rgba(20,90,220)`; rojo `rgba(255,90,80)` / `rgba(255,40,30)` / `rgba(200,10,20)`. El blanco lleva solo un brillo suave.
