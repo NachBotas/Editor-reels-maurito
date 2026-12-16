@@ -30,12 +30,13 @@ function zoomAt(t: number) {
 // b = segundo en que se dice lo de la línea de abajo
 // y = altura en px (250-420): que el pelo tape SOLO la parte de abajo de la palabra
 // neg: true = palabra negativa (rojo) · white: true = énfasis en blanco (1 por video)
-type P = {a: number; top: string; key: string; k: number; bot?: string; b?: number; y: number; white?: boolean; neg?: boolean};
+// low: true = frase abajo, sobre el pecho y ADELANTE de la persona (y ≈ 1130). Alternar arriba/abajo.
+type P = {a: number; top: string; key: string; k: number; bot?: string; b?: number; y: number; white?: boolean; neg?: boolean; low?: boolean};
 const PH: P[] = [
   {a: 0.0, top: 'si trabajás de', key: '9 a 5', k: 0.56, y: 250},
   {a: 0.98, top: 'y querés generar', key: 'mil dólares', k: 1.52, bot: 'más por mes', b: 1.9, y: 280},
   {a: 2.6, top: 'y no, no comprarte un', key: 'Lamborghini', k: 3.67, y: 320, neg: true},
-  {a: 4.47, top: 'no hacerte', key: 'millonario', k: 4.95, y: 280, neg: true},
+  {a: 4.47, top: 'no hacerte', key: 'millonario', k: 4.95, y: 1130, neg: true, low: true},
   {a: 6.69, top: '', key: 'escuchá esto', k: 6.7, y: 390, white: true},
   {a: 8.9, top: '', key: 'simples', k: 8.9, bot: 'de lo que pensás', b: 9.28, y: 300},
 ];
@@ -56,7 +57,8 @@ const EXIT = 0.25; // previous phrase fades + blurs out while the next one fades
 const Phrase: React.FC<{p: P; t: number; front?: boolean; end: number}> = ({p, t, front, end}) => {
   const x = Easing.in(Easing.sin)(lin(t, end - 0.02, end - 0.02 + EXIT));
   const drift = -14 * io(lin(t, p.a, end + EXIT)); // slow float up while on screen
-  const vis = (isFront: boolean): React.CSSProperties => ({visibility: isFront === !!front ? 'visible' : 'hidden'});
+  // low phrases sit on the chest IN FRONT of the person (all parts in the front layer); high ones go behind the head
+  const vis = (isFront: boolean): React.CSSProperties => ({visibility: (p.low ? true : isFront) === !!front ? 'visible' : 'hidden'});
   // width estimate: caps/digits are wider than lowercase; keep the word inside ~880 px
   const em = [...p.key].reduce((w, c) => w + (/[A-ZÁÉÍÓÚÑ0-9$%«»]/.test(c) ? 0.7 : c === ' ' ? 0.3 : /[il.,!]/.test(c) ? 0.28 : 0.55), 0);
   const size = Math.min(300, Math.round(880 / em));

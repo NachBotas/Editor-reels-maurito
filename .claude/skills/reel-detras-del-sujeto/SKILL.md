@@ -59,7 +59,10 @@ Cada frase = **línea chica arriba** + **UNA palabra gigante** + (opcional) **l�
   - Brillo suave del mismo color: `drop-shadow(0 0 34px)` al 45 % (azul `rgba(70,175,255)`, rojo `rgba(255,70,55)`) + sombra oscura `0 4px 14px` al 30 % para que se lea. Blanco: halo blanco 26 px al 30 %.
   - **Sin contorno, sin neón** (se probó y "tiene bordes raros, no se lee").
 - **Detrás de la persona:** la palabra va entre el fondo y la persona (máscara del paso 4). Ajustar `y` (250–420 px) para que el pelo tape **solo la parte de abajo** de la palabra. Si se tapa más de un tercio, subirla.
-- **Zona:** arriba, sobre la cabeza (13–40 % del alto). Nunca sobre la cara ni abajo (zona de la interfaz de Instagram).
+- **Zona: ALTERNAR arriba / abajo** (si todo va arriba "queda raro", dijo Nacho):
+  - Arriba (13–40 % del alto): detrás de la cabeza, el pelo tapa la parte de abajo de la palabra.
+  - Abajo (`low: true`, y ≈ 1130 px, ~59–70 %): sobre el pecho, **adelante** de la persona (no se recorta). Sobre ropa oscura se lee perfecto.
+  - Una frase arriba, la siguiente abajo. Nunca sobre la cara ni debajo del 78 % (interfaz de Instagram).
 - **Ritmo:** una frase nueva cada 1,5–2,5 s; la línea chica arranca con la frase, la gigante cuando se dice.
 
 ## Paso 6 · Movimiento (fluidez)
