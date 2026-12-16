@@ -21,6 +21,8 @@ Estilo visual: fondo beige con bokeh, tarjetas blancas redondeadas, Inter 900 + 
 Estilo preferido para reels de público adulto: **vector plano editorial**, ver `estilos-animacion/vector-plano/ESTILO.md`. No usar cartoon de contorno grueso.
 
 ## Edición de videos reales (cabeza parlante) — reglas de Nacho
+
+- **Estilo aprobado para cabeza parlante: skill `.claude/skills/reel-detras-del-sujeto/`** (palabra gigante detrás de la persona, cristal azul/rojo con brillo suave, Helvetica, fade + desenfoque, zooms suaves). Seguirla punto por punto.
 - **No dibujar ilustraciones propias** (autitos, bolsas de plata, íconos hechos a mano, emojis dibujados). Quedan "pedorras".
 - Para mostrar algo se usan **clips, imágenes o assets que pasa Nacho** (o que consigamos juntos). Si falta un asset, pedirlo en vez de inventarlo.
 - Lo único hecho en código: subtítulos, carteles de texto sobrios y zooms (guía `.claude/skills/editar-reels-edits/`).
