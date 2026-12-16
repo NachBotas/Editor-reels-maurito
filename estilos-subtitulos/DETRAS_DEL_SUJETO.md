@@ -59,4 +59,4 @@ Referencias analizadas cuadro por cuadro (diciembre 2026):
 - Entrada: fade (seno, 0,36 s) + desenfoque 22 px → 0 + sube 90 px (palabra) / 40 px (líneas chicas) + escala 1,06 → 1, ease-out largo de 0,5 s. Arranca 0,06 s antes de la palabra.
 - Salida: la frase anterior se va con fade + desenfoque 18 px + sube 70 px en 0,25 s mientras entra la nueva (fundido cruzado, nunca corte seco).
 - Mientras está en pantalla, la frase flota 14 px hacia arriba muy lento.
-- Neón: contorno claro de 2 px + tres brillos del mismo color (6, 22 y 48 px). Azul `rgba(120,210,255)` / `rgba(40,160,255)` / `rgba(20,90,220)`; rojo `rgba(255,90,80)` / `rgba(255,40,30)` / `rgba(200,10,20)`. El blanco lleva solo un brillo suave.
+- Brillo (no neón): letras limpias como antes, sin contorno, más un halo suave y ancho del mismo color (drop-shadow 0 0 34px, 45 % de opacidad: azul `rgba(70,175,255)`, rojo `rgba(255,70,55)`) y una sombra oscura suave para que se lea. El blanco lleva un halo blanco de 26 px al 30 %. El neón con contorno se descartó: se veían bordes raros y costaba leer.
