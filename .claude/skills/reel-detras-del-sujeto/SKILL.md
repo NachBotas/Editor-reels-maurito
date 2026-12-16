@@ -87,3 +87,6 @@ Cada frase = **línea chica arriba** + **UNA palabra gigante** + (opcional) **l�
 - `plantilla/` – proyecto Remotion (copiar, `npm install`, poner `public/base.mp4`, `public/voz.wav`, `public/matte/`, `public/fx/`, editar el bloque "EDITAR POR VIDEO" de `src/Main.tsx`).
 - `scripts/grade_dlog.sh` – color. `scripts/recorte_persona.py` – máscaras. `scripts/master.sh` – audio.
 - `referencias/ANALISIS.md` – análisis cuadro por cuadro de las dos referencias.
+
+## Variante rápida sin recorte (estilo Maurito adaptado)
+Ver `estilos-subtitulos/MAURITO.md`. Sin paso 4 (no hay máscaras): todo va adelante sobre el pecho, palabra clave en color SÓLIDO con brillo, letra por letra con fade + desenfoque, y blanco y negro a 15 fps con grano en las palabras fuertes. Es la opción cuando hay que entregar rápido.
