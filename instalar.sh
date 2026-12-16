@@ -4,7 +4,7 @@
 # Opcional: OMNIVOICE=1 bash instalar.sh  → también la voz gratis de Voice Studio (pesado, ~2 GB)
 set -e
 cd "$(dirname "$0")"
-command -v ffmpeg >/dev/null || { apt-get update -qq && apt-get install -y -qq ffmpeg; }
+command -v ffmpeg >/dev/null || { apt-get update -qq && apt-get install -y -qq ffmpeg fonts-urw-base35; }
 # Remotion
 (cd plantilla-reel && npm ci --no-audit --no-fund --loglevel=error)
 [ -f estilos-animacion/package.json ] && (cd estilos-animacion && npm install --no-audit --no-fund --loglevel=error) || true

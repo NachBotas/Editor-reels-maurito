@@ -42,3 +42,15 @@ Referencias analizadas cuadro por cuadro (diciembre 2026):
 
 ## Cámara (lo que pidió Nacho en vez de lo de las referencias)
 - Zooms suaves con curva: ease-in-out (cubic-bezier 0.45, 0, 0.55, 1), 100 % → 106–108 % en 1,2–2 s. Nada de golpes secos.
+
+## Versión elegida por Nacho (corte closer, dic 2026)
+- Letra: **Helvetica Neue** (pedido de Nacho). En la nube no está (es paga): uso **Nimbus Sans**, clon libre de Helvetica (`apt-get install fonts-urw-base35`).
+  - Línea chica: Nimbus Sans Italic 64 px, blanca, sombra suave.
+  - Palabra clave: Nimbus Sans Bold Italic, tracking −5,5 %, tamaño automático (máx. 300 px) para ocupar ~90 % del ancho.
+- Color "cristal" (degradé claro arriba → saturado → profundo abajo):
+  - Idea / positivo: **azul** `#f2fbff → #9fe3ff → #3fb2f2 → #1767c9 → #3d8fe0`.
+  - Negativo (lo que NO): **rojo** `#fff0ee → #ff9d93 → #f2483c → #b5161b → #d93a33`.
+  - Énfasis ("escuchá esto"): blanco Nimbus Sans Bold, sin degradé.
+- La palabra va detrás de la persona (recorte por cuadro con rembg `isnet-general-use`, ~1,3 s por cuadro); el pelo tapa solo la parte de abajo. La línea de abajo va **adelante** de la persona para que la cabeza no la tape.
+- Zoom: curva ease-in-out por toma (100 → 105–110 %), sin golpes.
+- Sonido: el texto entra en silencio; solo whoosh suave en los cortes y riser + deep woosh en el momento clave.
