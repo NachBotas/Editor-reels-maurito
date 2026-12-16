@@ -57,16 +57,19 @@ const Phrase: React.FC<{p: P; t: number; front?: boolean; end: number}> = ({p, t
   const x = Easing.in(Easing.sin)(lin(t, end - 0.02, end - 0.02 + EXIT));
   const drift = -14 * io(lin(t, p.a, end + EXIT)); // slow float up while on screen
   const vis = (isFront: boolean): React.CSSProperties => ({visibility: isFront === !!front ? 'visible' : 'hidden'});
-  const size = Math.min(300, Math.round(1000 / (p.key.length * 0.56)));
+  // width estimate: caps/digits are wider than lowercase; keep the word inside ~880 px
+  const em = [...p.key].reduce((w, c) => w + (/[A-ZÁÉÍÓÚÑ0-9$%«»]/.test(c) ? 0.7 : c === ' ' ? 0.3 : /[il.,!]/.test(c) ? 0.28 : 0.55), 0);
+  const size = Math.min(300, Math.round(880 / em));
+  const small = (txt: string) => Math.min(64, Math.round(900 / (txt.length * 0.46)));
   const keyStyle: React.CSSProperties = p.white
     ? {fontFamily: 'Nimbus Sans', fontWeight: 700, color: '#fff', textShadow: '0 6px 30px rgba(0,0,0,0.35)'}
     : {fontFamily: 'Nimbus Sans', fontWeight: 700, fontStyle: 'italic', backgroundImage: p.neg ? CRISTAL_NEG : CRISTAL, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent'};
   return <div style={{position: 'absolute', left: 60, right: 60, top: p.y, opacity: 1 - x, filter: `blur(${x * 18}px)`, transform: `translateY(${drift - x * 70}px)`, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
-    {p.top && <div style={{...SMALL, ...vis(false), alignSelf: 'flex-start', marginLeft: 40, marginBottom: -size * 0.22, position: 'relative', zIndex: 2, ...enter(t, p.a, 40, 0.45)}}>{p.top}</div>}
+    {p.top && <div style={{...SMALL, fontSize: small(p.top), ...vis(false), alignSelf: 'flex-start', marginLeft: 40, marginBottom: -size * 0.22, position: 'relative', zIndex: 2, ...enter(t, p.a, 40, 0.45)}}>{p.top}</div>}
     {t >= p.k - 0.03 && <div style={{...enter(t, p.k, 90), ...vis(false), filter: `${enter(t, p.k, 90).filter} ${p.white ? 'drop-shadow(0 0 26px rgba(255,255,255,0.3))' : p.neg ? 'drop-shadow(0 4px 14px rgba(40,5,5,0.3)) drop-shadow(0 0 34px rgba(255,70,55,0.45))' : 'drop-shadow(0 4px 14px rgba(5,20,45,0.3)) drop-shadow(0 0 34px rgba(70,175,255,0.45))'}`}}>
       <div style={{...keyStyle, fontSize: size, lineHeight: 1.02, letterSpacing: -size * 0.055, whiteSpace: 'nowrap', padding: '0 0.08em'}}>{p.key}</div>
     </div>}
-    {p.bot && p.b !== undefined && t >= p.b - 0.03 && <div style={{...SMALL, ...vis(true), alignSelf: 'flex-end', marginRight: 40, marginTop: -size * 0.02, position: 'relative', zIndex: 2, ...enter(t, p.b, 40, 0.45)}}>{p.bot}</div>}
+    {p.bot && p.b !== undefined && t >= p.b - 0.03 && <div style={{...SMALL, fontSize: small(p.bot), ...vis(true), alignSelf: 'flex-end', marginRight: 40, marginTop: -size * 0.02, position: 'relative', zIndex: 2, ...enter(t, p.b, 40, 0.45)}}>{p.bot}</div>}
   </div>;
 };
 

@@ -22,6 +22,9 @@ Todo lo que sigue es obligatorio salvo que Nacho diga otra cosa.
 - Fuente: **Nimbus Sans** (`apt-get install fonts-urw-base35`) = clon libre de Helvetica. Si Nacho pasa el archivo de Helvetica Neue, se instala en `~/.fonts` y se cambia `'Nimbus Sans'` por `'Helvetica Neue'` en `Main.tsx`.
 
 ## Paso 1 · Elegir las tomas (guion)
+0. Cortar todo el crudo por silencios (`silencedetect=n=-35dB:d=0.45`) y transcribir **cada toma** con Whisper (palabra por palabra).
+   Así se ven las repeticiones lado a lado: de cada frase se queda la **última toma completa y sin errores**; las demás se descartan.
+   Cortes limpios y rápidos: cada toma se recorta a 0,1 s antes de la primera palabra y 0,05 s después de la última.
 1. Transcribir: `python herramientas/transcribir.py crudo.mp4 trabajo/x/transcripcion.txt`.
    Si hay muchas repeticiones, Whisper alucina: primero cortar por silencios (`silencedetect=n=-35dB:d=0.35`) y transcribir cada toma por separado.
 2. De cada frase repetida, quedarse con **la última toma completa y sin trabas** (suele ser la mejor).
@@ -48,8 +51,8 @@ Cada frase = **línea chica arriba** + **UNA palabra gigante** + (opcional) **l�
   - Azul (`neg` vacío): la idea / lo positivo.
   - Rojo (`neg: true`): lo negativo, lo que NO (Lamborghini, millonario, "perder", "estafa").
   - Blanco (`white: true`): un solo énfasis por video ("escuchá esto").
-- **Línea chica:** Nimbus Sans Italic 64 px, blanca, minúscula, sombra suave. La de arriba alineada a la izquierda y pisando un poco la palabra; la de abajo alineada a la derecha y **adelante** de la persona.
-- **Palabra gigante:** Nimbus Sans Bold Italic, tracking −5,5 %, tamaño automático (máx. 300 px, ~90 % del ancho).
+- **Línea chica:** Nimbus Sans Italic 64 px (se achica sola si la línea es larga; ideal ≤ 30 letras), blanca, minúscula, sombra suave. La de arriba alineada a la izquierda y pisando un poco la palabra; la de abajo alineada a la derecha y **adelante** de la persona.
+- **Palabra gigante:** Nimbus Sans Bold Italic, tracking −5,5 %, tamaño automático según las letras (mayúsculas y números pesan más) para que entre en ~880 px; máx. 300 px.
   - Relleno "cristal" (degradé vertical claro → saturado → profundo):
     - azul `#f2fbff → #9fe3ff → #3fb2f2 → #1767c9 → #3d8fe0`
     - rojo `#fff0ee → #ff9d93 → #f2483c → #b5161b → #d93a33`
@@ -63,12 +66,12 @@ Cada frase = **línea chica arriba** + **UNA palabra gigante** + (opcional) **l�
 - **Entrada:** fade (seno, 0,36 s) + desenfoque 22 px → 0 + sube 90 px (palabra) / 40 px (línea chica) + escala 1,06 → 1. Ease-out largo de 0,5 s. Arranca 0,06 s antes de la palabra.
 - **Salida:** fundido cruzado con la frase siguiente: fade + desenfoque 18 px + sube 70 px en 0,25 s. Nunca corte seco.
 - **En pantalla:** la frase flota 14 px hacia arriba muy lento.
-- **Zoom (cámara):** un tramo por toma, curva ease-in-out `cubic-bezier(0.45,0,0.55,1)`, de 1,00 a 1,05–1,10. En el momento clave, toma corta en 1,13 → 1,17. Punto de zoom: `540px 820px` (cara). Nada de golpes, temblores ni flashes.
+- **Zoom (cámara):** un tramo por toma; alternar el encuadre entre tomas (1,00→1,06 y 1,08→1,12) para que cada corte se note limpio; curva ease-in-out `cubic-bezier(0.45,0,0.55,1)`, de 1,00 a 1,05–1,10. En el momento clave, toma corta en 1,13 → 1,17. Punto de zoom: `540px 820px` (cara). Nada de golpes, temblores ni flashes.
 
 ## Paso 7 · Sonido
 - Pack de Nacho (`public/fx/`, del Drive): `woosh`, `deep_woosh`, `riser`, `finger_snap`, `sun_shine`…
 - El texto entra **en silencio** (así lo hacen las dos referencias).
-- Whoosh suave (volumen 0,12) en cada corte de toma; riser (0,10) + deep_woosh (0,18) en el único momento clave.
+- Whoosh suave (volumen 0,12) solo en los cambios de tema (≈1 cada 8 s), no en cada corte; riser (0,10) + deep_woosh (0,18) en el único momento clave.
 - Máximo ~4–5 efectos cada 10 s; menos es mejor. Música: solo si Nacho pasa un tema (las referencias usan música suave 10–13 dB debajo de la voz).
 
 ## Paso 8 · Exportar y revisar
