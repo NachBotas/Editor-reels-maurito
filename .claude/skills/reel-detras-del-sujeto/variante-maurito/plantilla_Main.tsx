@@ -70,14 +70,14 @@ const fx = (t: number, f: string, v = .2) => ({t: t - (PK[f] ?? 0), f, v});
 // like the references: text enters silent; only the transitions get a sound
 // "dopamínico pero sin pasarse": one sound per keyword landing + whoosh on cuts (~9 in 10 s)
 const SFX: S[] = [
-  fx(0.56, 'finger_snap', .14),          // 9 a 5
-  fx(1.52, 'ui_animation', .12),         // mil dólares
-  fx(2.53, 'woosh', .12),                // cut
-  fx(3.67, 'hit_shattered', .09),        // Lamborghini (negative, B&W)
-  fx(4.95, 'flicker_text_animation', .12), // millonario (B&W)
-  fx(6.7, 'riser', .1), fx(6.7, 'deep_woosh', .18), // escuchá esto
-  fx(7.56, 'sun_shine', .1),             // matemáticas
-  fx(8.93, 'sun_shine_2', .12),          // simples (B&W)
+  fx(0.56, 'finger_snap', .14),
+  fx(1.52, 'ui_animation', .12),
+  fx(2.53, 'woosh', .12),
+  fx(3.67, 'hit_shattered', .09),
+  fx(4.95, 'flicker_text_animation', .12),
+  fx(6.7, 'riser', .1), fx(6.7, 'deep_woosh', .18),
+  fx(7.56, 'sun_shine', .1),
+  fx(8.93, 'sun_shine_2', .12),
 ];
 
 export const Main: React.FC = () => {
