@@ -1,0 +1,59 @@
+"""Writes a Remotion Main.tsx (Maurito-style, no cutout) from a spec JSON.
+spec: {total, cuts:[t...], sections:[t...], ph:[{a,top,key,k,bot?,b?,neg?,white?,bw?}], music_from, music_vol}
+"""
+import json, sys, re
+import os
+tpl = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plantilla_Main.tsx')).read()
+sp = json.load(open(sys.argv[1])); out = sys.argv[2]
+T = sp['total']; cuts = sp['cuts'] + [T]
+# zoom: one soft curve per take, alternating framing so each cut reads
+zk = []
+for i in range(len(cuts) - 1):
+    a, b = cuts[i], cuts[i + 1]
+    if b - a < 0.35: continue
+    z0, z1 = (1.0, 1.05) if i % 2 == 0 else (1.07, 1.11)
+    zk.append(f"  [[{a}, {z0}], [{round(b - 0.03, 2)}, {z1}]],")
+ph = sp['ph']; lines = []
+for i, p in enumerate(ph):
+    y = 1040 if i % 2 == 0 else 1120
+    d = {'a': p['a'], 'top': p.get('top', ''), 'key': p['key'], 'k': p['k']}
+    s = "  {a: %s, top: %s, key: %s, k: %s" % (p['a'], json.dumps(p.get('top', ''), ensure_ascii=False), json.dumps(p['key'], ensure_ascii=False), p['k'])
+    if p.get('bot'): s += ", bot: %s, b: %s" % (json.dumps(p['bot'], ensure_ascii=False), p['b'])
+    s += f", y: {y}"
+    if p.get('neg'): s += ", neg: true"
+    if p.get('white'): s += ", white: true"
+    lines.append(s + "},")
+# black & white windows on the strong words
+bw = []
+for i, p in enumerate(ph):
+    if (p.get('bw') or p.get('neg') or p.get('white')) and not p.get('nobw'):
+        nxt = ph[i + 1]['a'] if i + 1 < len(ph) else T
+        bw.append(f"[{round(p['k'] - 0.07, 2)}, {round(min(p['k'] + 1.2, nxt), 2)}]")
+# sounds: one per keyword landing (rotating, soft) + whoosh on section changes + riser on the white emphasis
+rot = [('finger_snap', .12), ('ui_animation', .1), ('sun_shine', .09), ('flicker_text_animation', .1), ('sun_shine_2', .1)]
+sfx = []; r = 0
+for p in ph:
+    if p.get('white'):
+        sfx.append(f"  fx({p['k']}, 'riser', .09), fx({p['k']}, 'deep_woosh', .16),")
+    elif p.get('neg'):
+        sfx.append(f"  fx({p['k']}, 'hit_shattered', .07),")
+    else:
+        f, v = rot[r % len(rot)]; r += 1
+        sfx.append(f"  fx({p['k']}, '{f}', {v}),")
+for t in sp.get('sections', []):
+    sfx.append(f"  fx({t}, 'woosh', .1),")
+s = tpl
+s = re.sub(r"export const TOTAL = [0-9.]+;", f"export const TOTAL = {T};", s)
+a = s.index('const ZK: [number, number][][] = ['); b = s.index('];', a) + 2
+s = s[:a] + "const ZK: [number, number][][] = [\n" + "\n".join(zk) + "\n];" + s[b:]
+a = s.index('const PH: P[] = ['); b = s.index('];', a) + 2
+s = s[:a] + "const PH: P[] = [\n" + "\n".join(lines) + "\n];" + s[b:]
+a = s.index('const SFX: S[] = ['); b = s.index('];', a) + 2
+s = s[:a] + "const SFX: S[] = [\n" + "\n".join(sfx) + "\n];" + s[b:]
+s = re.sub(r"const BW: \[number, number\]\[\] = \[.*?\];", "const BW: [number, number][] = [" + ", ".join(bw) + "];", s)
+# background music (cinematic piano + strings), low under the voice, fades in/out
+mf, mv = sp.get('music_from', 28), sp.get('music_vol', 0.16)
+s = s.replace("    <Audio src={staticFile('voz.wav')} />", f"""    <Audio src={{staticFile('voz.wav')}} />
+    <Audio src={{staticFile('musica.mp3')}} startFrom={{{int(mf * 30)}}} volume={{(f: number) => {mv} * Math.min(1, f / 20, ({int(T * 30)} - f) / 30)}} />""")
+open(out, 'w').write(s)
+print('ok', len(lines), 'frases', len(bw), 'B/N', len(sfx), 'sonidos')

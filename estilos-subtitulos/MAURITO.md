@@ -28,3 +28,8 @@ Un sonido del pack en **cada palabra clave** que aterriza + whoosh en los cortes
 finger_snap (.14) · ui_animation (.12) · hit_shattered (.09, palabras negativas) · flicker_text_animation (.12) ·
 sun_shine / sun_shine_2 (.10–.12, palabras en blanco y negro) · riser + deep_woosh en el momento clave · woosh (.12) en cortes.
 Las líneas chicas NO llevan sonido. Falta música: pedirle a Nacho un tema (Maurito usa música todo el tiempo).
+
+### Música de fondo (pedido de Nacho)
+Estilo Iman Gadzhi: piano + cuerdas cinematográficas, todo el video, ~20 dB debajo de la voz (volumen 0,16 sobre un tema de −19 LUFS),
+fundido de entrada 0,7 s y de salida 1 s. No usar temas con derechos. Tema actual: "pianomotive (with strings)" de X3nus
+(freesound, CC-BY) → poner "Música: X3nus (freesound), CC-BY" en la descripción. Generador y pasos: `.claude/skills/reel-detras-del-sujeto/variante-maurito/`.
