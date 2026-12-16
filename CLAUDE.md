@@ -26,4 +26,4 @@ Estilo preferido para reels de público adulto: **vector plano editorial**, ver 
 - Lo único hecho en código: subtítulos, carteles de texto sobrios y zooms (guía `.claude/skills/editar-reels-edits/`).
 - El timing de sonidos se aprende de los reels de referencia que manda Nacho: analizarlos antes de editar.
 - Color: corrección natural (no dramática). Receta en `estilos-color/`.
-- Sonidos: el pack propio de Nacho (Drive), no los del kit de Viegas.
+- Sonidos: el pack propio de Nacho (Drive), no los del kit de Viegas. **Pocos**: unos 4-5 cada 10 s, solo en los momentos clave (golpe de zoom, revelación, dato importante). Nada de un efecto por cada palabra o cada corte.
