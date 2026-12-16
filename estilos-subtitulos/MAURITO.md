@@ -22,3 +22,9 @@
 - Palabra clave letra por letra con fade + desenfoque (cada letra 0,3 s, desfase ≤ 35 ms).
 - Blanco y negro mientras está la palabra fuerte, con 15 fps y grano (opacidad 0,32, overlay).
 - Zooms suaves con curva; whoosh en cortes, brillo suave (sun_shine) al entrar la palabra en blanco y negro.
+
+### Sonido "dopamínico pero sin pasarse" (pedido de Nacho, v3)
+Un sonido del pack en **cada palabra clave** que aterriza + whoosh en los cortes: ~9 cada 10 s. Ir variando:
+finger_snap (.14) · ui_animation (.12) · hit_shattered (.09, palabras negativas) · flicker_text_animation (.12) ·
+sun_shine / sun_shine_2 (.10–.12, palabras en blanco y negro) · riser + deep_woosh en el momento clave · woosh (.12) en cortes.
+Las líneas chicas NO llevan sonido. Falta música: pedirle a Nacho un tema (Maurito usa música todo el tiempo).
