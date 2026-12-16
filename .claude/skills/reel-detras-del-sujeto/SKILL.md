@@ -49,7 +49,7 @@ Verificar 2–3 máscaras: pelo y manos tienen que estar en blanco.
 Cada frase = **línea chica arriba** + **UNA palabra gigante** + (opcional) **línea chica abajo**. Todas las palabras dichas aparecen.
 - **Qué palabra va gigante:** la idea de la frase (un número, el beneficio, el sustantivo fuerte). Una sola por frase.
   - Azul (`neg` vacío): la idea / lo positivo.
-  - Rojo (`neg: true`): lo negativo, lo que NO (Lamborghini, millonario, "perder", "estafa").
+  - Rojo (`neg: true`): lo negativo, lo que NO ("perder", "estafa", "nunca").
   - Blanco (`white: true`): un solo énfasis por video ("escuchá esto").
 - **Línea chica:** Nimbus Sans Italic 64 px (se achica sola si la línea es larga; ideal ≤ 30 letras), blanca, minúscula, sombra suave. La de arriba alineada a la izquierda y pisando un poco la palabra; la de abajo alineada a la derecha y **adelante** de la persona.
 - **Palabra gigante:** Nimbus Sans Bold Italic, tracking −5,5 %, tamaño automático según las letras (mayúsculas y números pesan más) para que entre en ~880 px; máx. 300 px.

@@ -33,12 +33,11 @@ function zoomAt(t: number) {
 // low: true = frase abajo, sobre el pecho y ADELANTE de la persona (y ≈ 1130). Alternar arriba/abajo.
 type P = {a: number; top: string; key: string; k: number; bot?: string; b?: number; y: number; white?: boolean; neg?: boolean; low?: boolean};
 const PH: P[] = [
-  {a: 0.0, top: 'si trabajás de', key: '9 a 5', k: 0.56, y: 250},
-  {a: 0.98, top: 'y querés generar', key: 'mil dólares', k: 1.52, bot: 'más por mes', b: 1.9, y: 280},
-  {a: 2.6, top: 'y no, no comprarte un', key: 'Lamborghini', k: 3.67, y: 320, neg: true},
-  {a: 4.47, top: 'no hacerte', key: 'millonario', k: 4.95, y: 1130, neg: true, low: true},
-  {a: 6.69, top: '', key: 'escuchá esto', k: 6.7, y: 390, white: true},
-  {a: 8.9, top: '', key: 'simples', k: 8.9, bot: 'de lo que pensás', b: 9.28, y: 300},
+  {a: 0.0, top: 'línea chica de ejemplo', key: 'palabra', k: 0.56, y: 250},
+  {a: 0.98, top: 'otra línea', key: 'clave', k: 1.52, bot: 'línea de abajo', b: 1.9, y: 280},
+  {a: 2.6, top: 'lo negativo va en', key: 'rojo', k: 3.67, y: 320, neg: true},
+  {a: 4.47, top: 'abajo, adelante del pecho', key: 'alterna', k: 4.95, y: 1130, neg: true, low: true},
+  {a: 6.69, top: '', key: 'en blanco', k: 6.7, y: 390, white: true},
 ];
 // ===== FIN DE LO QUE SE EDITA (salvo SFX más abajo) ============================
 
