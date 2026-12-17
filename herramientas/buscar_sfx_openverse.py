@@ -16,8 +16,26 @@ import numpy as np
 UA = {'User-Agent': 'reel-editor/1.0'}
 
 
-def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+CRED = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'trabajo', 'openverse_credenciales.json')
+
+
+def token():
+    """Si hay clave registrada (herramientas/registrar_openverse.sh), pide un token (dura 12 h); si no, va sin clave."""
+    if not os.path.exists(CRED): return None
+    c = json.load(open(CRED))
+    if 'client_id' not in c: return None
+    data = urllib.parse.urlencode({'grant_type': 'client_credentials', 'client_id': c['client_id'], 'client_secret': c['client_secret']}).encode()
+    try:
+        with urllib.request.urlopen(urllib.request.Request('https://api.openverse.org/v1/auth_tokens/token/', data=data, headers=UA), timeout=60) as r:
+            return json.loads(r.read())['access_token']
+    except Exception as e:
+        print('(no se pudo usar la clave, sigo sin clave: %s)' % e); return None
+
+
+def get(url, auth=None):
+    h = dict(UA)
+    if auth: h['Authorization'] = 'Bearer ' + auth
+    with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=60) as r:
         return r.read()
 
 
@@ -39,8 +57,9 @@ def main():
     ap.add_argument('q'); ap.add_argument('--bajar', type=int, default=0); ap.add_argument('--dest', default='sfx_openverse')
     ap.add_argument('--max-seg', type=float, default=2.5); ap.add_argument('--licencias', default='cc0')
     a = ap.parse_args()
-    url = 'https://api.openverse.org/v1/audio/?' + urllib.parse.urlencode({'q': a.q, 'license': a.licencias, 'page_size': 20})
-    j = json.loads(get(url))
+    tk = token()
+    url = 'https://api.openverse.org/v1/audio/?' + urllib.parse.urlencode({'q': a.q, 'license': a.licencias, 'page_size': 50 if tk else 20})
+    j = json.loads(get(url, tk))
     if 'results' not in j: sys.exit(j)
     res = [r for r in j['results'] if r.get('duration') and r['duration'] <= a.max_seg * 1000]
     print('%d resultados, %d de hasta %.1f s' % (j.get('result_count', 0), len(res), a.max_seg))
