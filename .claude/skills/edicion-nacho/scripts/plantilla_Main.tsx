@@ -146,6 +146,13 @@ const Shots: React.FC<{p: P; t: number; end: number}> = ({p, t, end}) => {
     </div>
   </AbsoluteFill>;
 };
+// línea chica: aparece palabra por palabra al ritmo en que la dice, cada palabra con fade + desenfoque,
+// entrando desde abajo o desde arriba (alterna por frase) — pedido de Nacho: "que no aparezcan todas juntas y se queden quietas"
+const words = (text: string, t: number, from: number, to: number, dir: number) => {
+  const w = text.split(' '); const step = Math.min(0.24, Math.max(0.07, (to - from) / Math.max(1, w.length)));
+  return w.map((x, i) => { const st = from + i * step; const q = out(lin(t, st, st + 0.4));
+    return <span key={i} style={{display: 'inline-block', whiteSpace: 'pre', opacity: q, filter: `blur(${(1 - q) * 10}px)`, transform: `translateY(${(1 - q) * 24 * dir}px)`}}>{x + (i < w.length - 1 ? ' ' : '')}</span>; });
+};
 const Phrase: React.FC<{p: P; t: number; front?: boolean; end: number}> = ({p, t, front, end}) => {
   const x = Easing.in(Easing.sin)(lin(t, end - 0.02, end - 0.02 + EXIT));
   const drift = -14 * io(lin(t, p.a, end + EXIT)); // slow float up while on screen
@@ -155,11 +162,11 @@ const Phrase: React.FC<{p: P; t: number; front?: boolean; end: number}> = ({p, t
     ? {fontFamily: 'Nimbus Sans', fontWeight: 700, color: '#fff', textShadow: '0 6px 30px rgba(0,0,0,0.35)'}
     : {fontFamily: 'Nimbus Sans', fontWeight: 700, fontStyle: 'italic', color: 'transparent'}; // color goes per letter
   return <div style={{position: 'absolute', left: 60, right: 60, top: p.y, opacity: 1 - x, filter: `blur(${x * 18}px)`, transform: `translateY(${drift - x * 70}px)`, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
-    {p.top && <div style={{...SMALL, fontSize: Math.min(64, Math.round(1750 / Math.max(1, p.top.length))), ...vis(false), alignSelf: 'flex-start', marginLeft: 40, marginBottom: -size * 0.22, position: 'relative', zIndex: 2, ...enter(t, p.a, 40, 0.45)}}>{p.top}</div>}
+    {p.top && <div style={{...SMALL, fontSize: Math.min(64, Math.round(1750 / Math.max(1, p.top.length))), ...vis(false), alignSelf: 'flex-start', marginLeft: 40, marginBottom: -size * 0.22, position: 'relative', zIndex: 2}}>{words(p.top, t, p.a - 0.05, p.k - 0.15, PH.indexOf(p) % 2 ? -1 : 1)}</div>}
     {t >= p.k - 0.05 && <div style={{...vis(false), filter: ` ${p.white ? 'drop-shadow(0 0 26px rgba(255,255,255,0.3))' : p.neg ? 'drop-shadow(0 4px 14px rgba(40,5,5,0.3)) drop-shadow(0 0 34px rgba(255,70,55,0.45))' : p.pos ? 'drop-shadow(0 4px 14px rgba(5,35,15,0.3)) drop-shadow(0 0 34px rgba(50,210,120,0.45))' : 'drop-shadow(0 4px 14px rgba(5,20,45,0.3)) drop-shadow(0 0 34px rgba(55,150,240,0.45))'}`}}>
       <div style={{...keyStyle, fontSize: size, lineHeight: 1.02, letterSpacing: -size * 0.055, whiteSpace: 'nowrap', padding: '0 0.08em'}}>{[...p.key].map((c, j, arr) => { const st = p.k - 0.04 + j * Math.min(0.035, 0.32 / arr.length); const q = out(lin(t, st, st + 0.3)); return <span key={j} style={{display: 'inline-block', whiteSpace: 'pre', color: p.white ? '#fff' : p.neg ? SOLID_NEG : p.pos ? SOLID_POS : SOLID, opacity: q, filter: `blur(${(1 - q) * 14}px)`, transform: `translateY(${(1 - q) * 26}px)`}}>{c}</span>; })}</div>
     </div>}
-    {p.bot && p.b !== undefined && t >= p.b - 0.03 && <div style={{...SMALL, fontSize: Math.min(64, Math.round(1750 / Math.max(1, p.bot.length))), ...vis(true), alignSelf: 'flex-end', marginRight: 40, marginTop: -size * 0.02, position: 'relative', zIndex: 2, ...enter(t, p.b, 40, 0.45)}}>{p.bot}</div>}
+    {p.bot && p.b !== undefined && t >= p.b - 0.03 && <div style={{...SMALL, fontSize: Math.min(64, Math.round(1750 / Math.max(1, p.bot.length))), ...vis(true), alignSelf: 'flex-end', marginRight: 40, marginTop: -size * 0.02, position: 'relative', zIndex: 2}}>{words(p.bot, t, p.b - 0.03, p.b - 0.03 + 0.24 * p.bot.split(' ').length, PH.indexOf(p) % 2 ? 1 : -1)}</div>}
   </div>;
 };
 

@@ -51,7 +51,7 @@ Colores (sólidos, nunca degradé, con brillo suave del mismo color):
 Letra: **Nimbus Sans** (clon gratis de Helvetica; `apt-get install fonts-urw-base35`). Línea chica: itálica regular blanca, máx. 64 px (se achica sola si es larga). Clave: Bold Italic, máx. 225 px (se achica según el largo). No usar blanco sobre remera blanca.
 
 Animación (ya está en la plantilla):
-- Línea chica: entra con fade + desenfoque y sube 40 px en 0,45 s.
+- Línea chica: **palabra por palabra al ritmo en que la dice** (repartidas entre `a` y `k`), cada palabra con fade + desenfoque en 0,4 s, entrando desde abajo o desde arriba (alterna por frase). Nunca aparece toda junta y quieta.
 - Clave: **letra por letra**, cada letra 0,3 s con fade + desenfoque y sube 26 px (desfase ≤ 35 ms entre letras).
 - Mientras está, la frase flota hacia arriba muy despacio. Sale con fade + desenfoque mientras entra la siguiente (0,25 s), sin corte seco.
 - Dos alturas alternadas (`y`, por defecto 1040 / 1120 px). Si tapa la boca, bajar con `"y": [1130, 1210]`.
