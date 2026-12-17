@@ -22,3 +22,7 @@ Busca en Openverse (api.openverse.org, sonidos de Freesound y otros con licencia
 (sin clave: 20 resultados por búsqueda y límite de pedidos). Para subir los límites: `bash herramientas/registrar_openverse.sh TU_MAIL` (guarda la clave en `trabajo/`, que no se sube) y tocar el link del mail de verificación; la herramienta la usa sola. Baja en WAV 48 kHz con pico a −3 dB, anota créditos en `creditos.txt`
 y avisa si un sonido tiene varios golpes (no usar). Por defecto solo CC0 (sin crédito); con `cc0,by` hay que dar crédito a los CC-BY.
 Ojo: para los reels Nacho prefiere su pack; esto es para buscar algo puntual.
+
+## Tapar datos sensibles en capturas (historias / comprobantes)
+`python3 herramientas/tapar_datos.py captura.jpg salida.jpg trabajo/historias_tapado_cfg.json NOMBRE`
+Lee la captura línea por línea con OCR (instalar `apt-get install -y tesseract-ocr tesseract-ocr-spa`) y tapa con cajas finitas color rojo apagado (168,74,70): apellidos (lista privada en `trabajo/`), mails (quedan 2 letras y el dominio), teléfonos (últimos 4), CUIT/CUIL/CBU/CVU, cuentas, N° de operación, códigos y nombres de empresas como Prestigio Pagos / Abunda Prospera. Los montos quedan visibles. Siempre revisar el resultado a ojo y agregar cajas a mano (`boxes`) donde el OCR no llegó. Para historias: pegar en lienzo negro 1080×1920 y nombrar en orden mezclado.
