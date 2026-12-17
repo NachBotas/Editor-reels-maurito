@@ -69,7 +69,7 @@ s = s.replace("    <Audio src={staticFile('voz.wav')} />", f"""    <Audio src={{
     <Audio src={{staticFile('musica.mp3')}} startFrom={{{int(mf * 30)}}} volume={{(f: number) => {mv} * Math.min(1, f / 20, ({int(T * 30)} - f) / 30)}} />""")
 # icons: inline the Phosphor 'fill' SVG bodies the spec uses
 icd = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'iconos')
-used = sorted({n for p in sp['ph'] for n in p.get('ic', [])})
+used = sorted({n for p in sp['ph'] + [sp.get('hook') or {}] for n in p.get('ic', [])})
 body = {}
 for n in used:
     svg = open(os.path.join(icd, n + '.svg')).read()
@@ -85,6 +85,21 @@ for p in sp['ph']:
     os.makedirs(pub, exist_ok=True); shutil.copy(hits[0], os.path.join(pub, p['br']))
     t0 = round(p['k'] - 0.12, 2); brs.append(f"  {{t: {t0}, d: {p.get('brd', 1.7)}, src: '{p['br']}', o: {p.get('bro', 0.4)}}},")
     s = s.replace("const SFX: S[] = [\n", f"const SFX: S[] = [\n  fx({t0}, 'woosh', .08),\n", 1)
+# gancho alternativo (trial reels): sp['hook'] = {"type": "broll|bw|grafico|iconos|img", ...}
+hk = sp.get('hook')
+if hk:
+    d = hk.get('dur', 2.2)
+    if hk['type'] == 'broll':
+        hits = [h for h in glob.glob(os.path.join(brdir, '**', hk['br']), recursive=True) if '_no_usar' not in h]
+        os.makedirs(pub, exist_ok=True); shutil.copy(hits[0], os.path.join(pub, hk['br']))
+        brs.insert(0, f"  {{t: 0, d: {d}, src: '{hk['br']}', o: {hk.get('bro', 0.4)}}},")
+    elif hk['type'] == 'bw':
+        s = s.replace("const BW: [number, number][] = [", f"const BW: [number, number][] = [[0, {d}], ", 1)
+    else:
+        h = {'a': 0, 'top': '', 'key': '', 'k': 0.15, 'y': 0, 'ict': 0.12, 'end': d}
+        for k2 in ('g', 'ic', 'img'):
+            if hk.get(k2): h[k2] = hk[k2]
+        s = s.replace("const HOOK: any[] = [];", "const HOOK: any[] = [" + json.dumps(h, ensure_ascii=False) + "];")
 s = s.replace("const BR: BRc[] = [];", "const BR: BRc[] = [\n" + "\n".join(brs) + "\n];")
 s = s.replace("const ICONS: Record<string, string> = {};", "const ICONS: Record<string, string> = " + json.dumps(body) + ";")
 open(out, 'w').write(s)

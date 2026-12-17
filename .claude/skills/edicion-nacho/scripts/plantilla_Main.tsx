@@ -189,6 +189,8 @@ const SFX: S[] = [
 // B-roll: clips de Nacho a pantalla completa en algunas palabras clave (2-3 por video), con fundido + desenfoque y un empuje suave
 type BRc = {t: number; d: number; src: string; o: number};
 const BR: BRc[] = [];
+// Variantes de gancho (trial reels): tarjetas que aparecen en los primeros segundos, independientes de las frases
+const HOOK: any[] = [];
 const BRoll: React.FC<{b: BRc; t: number}> = ({b, t}) => {
   const q = Math.min(lin(t, b.t, b.t + 0.2), 1 - lin(t, b.t + b.d - 0.2, b.t + b.d));
   if (q <= 0) return null;
@@ -218,6 +220,7 @@ export const Main: React.FC = () => {
       <svg width="1080" height="1920"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed={Math.floor(frame / 2)} stitchTiles="stitch" /><feColorMatrix type="saturate" values="0" /></filter><rect width="100%" height="100%" filter="url(#g)" /></svg>
     </AbsoluteFill>}
     {BR.map((b, i) => <BRoll key={'b' + i} b={b} t={t} />)}
+    {HOOK.map((h, i) => <React.Fragment key={'h' + i}><Shots p={h} t={t} end={h.end} /><Graph p={h} t={t} end={h.end} /><Icons p={h} t={t} end={h.end} /></React.Fragment>)}
     <AbsoluteFill>{live.map(i => <Shots key={'s' + i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 99} />)}</AbsoluteFill>
     <AbsoluteFill>{live.map(i => <Graph key={'g' + i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 99} />)}</AbsoluteFill>
     <AbsoluteFill>{live.map(i => <Icons key={'i' + i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 99} />)}</AbsoluteFill>
