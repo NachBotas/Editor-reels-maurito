@@ -9,7 +9,7 @@ BED=${BED:-18}   # cuántos dB por debajo de la voz queda la música (antes del 
 PADI=$(echo "$L - $BED" | bc); BINV=$(echo "$L - $BED - 12 + 21" | bc)
 ffmpeg -v error -y -ss "$SS" -t "$D" -i "$M" -f lavfi -t "$D" -i "sine=f=196:sample_rate=48000" -f lavfi -t "$D" -i "sine=f=202:sample_rate=48000" -i "$A" -filter_complex "
 [0:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=$PADI:TP=-3:LRA=11[pad];
-[1:a][2:a]join=inputs=2:channel_layout=stereo,volume=${BINV}dB[bin];
+[1:a][2:a]join=inputs=2:channel_layout=stereo,volume=${BINV}dB,volume=${BIN:-1}[bin];
 [pad][bin]amix=inputs=2:normalize=0,afade=t=in:d=1.2,afade=t=out:st=$(echo "$D - 1.8" | bc):d=1.8[bed];
 [3:a]asplit=2[vo][key];
 [bed][key]sidechaincompress=threshold=0.03:ratio=4:attack=60:release=700:makeup=1[duck];

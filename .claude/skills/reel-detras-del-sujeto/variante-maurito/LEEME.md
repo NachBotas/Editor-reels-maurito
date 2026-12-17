@@ -1,6 +1,6 @@
 # Variante Maurito sin recorte (la aprobada para editar rápido)
 
-Mismo look que la skill (Helvetica/Nimbus Sans, colores sólidos azul `#38a6ff` / rojo `#ff3b30` / blanco con brillo suave,
+Mismo look que la skill (Helvetica/Nimbus Sans, colores sólidos azul `#2a8be6` (idea) / **verde `#2fd27a` (lo positivo: plata, comisiones, gratis, dólares; `pos: true`)** / rojo `#ff3b30` / blanco, con brillo suave,
 letras que entran una por una con fade + desenfoque), pero **todo adelante, sin recortar a la persona**.
 Suma: blanco y negro a 15 fps con grano en las palabras fuertes, sonidos suaves en cada palabra clave y música de fondo.
 
@@ -30,3 +30,9 @@ se saca el audio de voz + efectos con `remotion render ... out/nomus.wav --codec
 - la música baja sola cuando él habla (sidechain) y sube un poco en las pausas; fundido de entrada y salida;
 - master a −14,5 LUFS, picos −2 dB.
 Pista actual: "Dunes" de Andrewkn (freesound, CC0: no hace falta dar crédito), desde el segundo 40.
+
+## Últimos pedidos de Nacho (dic 2026)
+- **Velocidad 1,15×** en todo el video: `setpts=PTS/1.15` en la imagen y `atempo=1.15` en voz + efectos (no cambia el tono).
+- **Colores:** alternar azul (un poco más oscuro que antes) y verde para lo positivo; rojo para lo negativo.
+- **Música:** la que pasa Nacho, más presente: `BED=7 BIN=0 bash musica_mix.sh ...` (7 dB debajo de la voz, sin capa binaural, con ducking).
+  Ojo: si es un tema comercial, Instagram puede silenciarlo; la alternativa es exportar sin música y elegirlo en Instagram.

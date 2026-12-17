@@ -1,5 +1,5 @@
 """Writes a Remotion Main.tsx (Maurito-style, no cutout) from a spec JSON.
-spec: {total, cuts:[t...], sections:[t...], ph:[{a,top,key,k,bot?,b?,neg?,white?,bw?}], music_from, music_vol}
+spec: {total, cuts:[t...], sections:[t...], ph:[{a,top,key,k,bot?,b?,neg?,pos?,white?,bw?}], music_from, music_vol}
 """
 import json, sys, re
 import os
@@ -21,6 +21,7 @@ for i, p in enumerate(ph):
     if p.get('bot'): s += ", bot: %s, b: %s" % (json.dumps(p['bot'], ensure_ascii=False), p['b'])
     s += f", y: {y}"
     if p.get('neg'): s += ", neg: true"
+    if p.get('pos'): s += ", pos: true"
     if p.get('white'): s += ", white: true"
     lines.append(s + "},")
 # black & white windows on the strong words
