@@ -36,8 +36,8 @@ for i, p in enumerate(ph):
         nxt = ph[i + 1]['a'] if i + 1 < len(ph) else T
         bw.append(f"[{round(p['k'] - 0.07, 2)}, {round(min(p['k'] + 1.2, nxt), 2)}]")
 # sounds: one per keyword landing (rotating, soft) + whoosh on section changes + riser on the white emphasis
-rot = [('finger_snap', .12), ('bubble_click', .10), ('sun_shine', .09), ('interface_click', .09), ('finger_snap', .11), ('pop_whoosh', .09), ('sun_shine_2', .09), ('classic_click', .09), ('box_check_click', .09)]  # variado (Nacho: se repetía). Nunca flicker_text_animation ni ui_animation: suenan a varios golpes juntos
-wrot = [('woosh', .1), ('air_sweep', .1), ('small_sweep', .1), ('quick_swoosh', .1)]  # cambios de bloque, rotando
+rot = [('finger_snap', .12), ('woosh', .07), ('sun_shine', .09), ('ui_riser', .06), ('finger_snap', .11), ('deep_woosh', .09), ('sun_shine_2', .11), ('outro_logo_instagram', .05)]  # solo el pack de Nacho, variando. Nunca flicker_text_animation, ui_animation(s) ni typing: suenan a varios golpes
+wrot = [('woosh', .1), ('deep_woosh', .13)]  # cambios de bloque, alternando
 sfx = []; r = 0
 for p in ph:
     if p.get('white'):

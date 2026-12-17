@@ -140,8 +140,7 @@ const Phrase: React.FC<{p: P; t: number; front?: boolean; end: number}> = ({p, t
 };
 
 type S = {t: number; f: string; v?: number};
-const PK: Record<string, number> = {woosh: .53, deep_woosh: .82, riser: 2.31, sun_shine: .21, sun_shine_2: .18, finger_snap: .03, ui_animation: .05, hit_shattered: .07, flicker_text_animation: .13,
-  bubble_click: .10, interface_click: .0, classic_click: .13, box_check_click: .10, tech_select: .01, pop_whoosh: .03, air_sweep: .33, small_sweep: .29, quick_swoosh: .11, fast_swoosh: .11};
+const PK: Record<string, number> = {woosh: .49, deep_woosh: .85, riser: 2.31, sun_shine: .21, sun_shine_2: .18, finger_snap: .03, hit_shattered: .07, ui_riser: .02, outro_logo_instagram: .02};
 const fx = (t: number, f: string, v = .2) => ({t: t - (PK[f] ?? 0), f, v});
 // like the references: text enters silent; only the transitions get a sound
 // "dopamínico pero sin pasarse": one sound per keyword landing + whoosh on cuts (~9 in 10 s)

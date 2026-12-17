@@ -75,14 +75,12 @@ Animación (ya está en la plantilla):
 - Si se ve la pierna o la piel de abajo: `"zoom": [[1.2,1.25],[1.27,1.32]]` (centro en y = 600). El zoom NO agranda los textos.
 - Nada de temblores, flashes ni golpes secos.
 
-## Paso 7 — Sonidos (pack de Nacho + extras de Mixkit)
-Uno por palabra clave, **rotando para que no se repita** (Nacho: "se vuelve repetitivo"), siempre bajitos y de un solo golpe:
-finger_snap · bubble_click · sun_shine · interface_click · finger_snap · pop_whoosh · sun_shine_2 · classic_click · box_check_click (volumen .09–.12).
-Negativo: hit_shattered (.07). Momento clave: riser (.09) + deep_woosh (.16). Cambio de bloque: rotan woosh · air_sweep · small_sweep · quick_swoosh (.1).
-Las líneas chicas no llevan sonido. `gen.py` los pone solo, alineados al pico de cada archivo.
-- Pack de Nacho (Drive): finger_snap, sun_shine, sun_shine_2, hit_shattered, riser, deep_woosh, woosh → `public/fx/`.
-- Extras: `bash scripts/bajar_sonidos_mixkit.sh proyecto/public/fx` (Mixkit, gratis para uso comercial sin crédito; no se suben al repo porque su licencia no deja redistribuirlos sueltos).
-- Antes de sumar un sonido nuevo: chequear que sea **un solo golpe** (nada de efectos que suenan 2–3 veces) y que no dure más de ~1 s.
+## Paso 7 — Sonidos (solo el pack de Nacho)
+**Solo los sonidos del pack de Nacho** (los de Mixkit no le gustaron: "no son los que estoy acostumbrado a ver en virales"). Uno por palabra clave, **rotando entre todos los del pack** para que no se repitan siempre los mismos 2, bajitos y de un solo golpe:
+finger_snap (.12) · woosh (.07) · sun_shine (.09) · ui_riser (.06) · finger_snap (.11) · deep_woosh (.09) · sun_shine_2 (.11) · outro_logo_instagram (.05).
+Negativo: hit_shattered (.07). Momento clave: riser (.09) + deep_woosh (.16). Cambio de bloque: alternan woosh y deep_woosh.
+**Nunca** flicker_text_animation, ui_animation, ui_animations ni typing: suenan a varios golpes juntos.
+Las líneas chicas no llevan sonido. `gen.py` los pone solo, alineados al pico de cada archivo. Van en `proyecto/public/fx/` (carpeta `sonidos/` del zip).
 
 ## Paso 8 — Proyecto y exportación
 1. `proyecto/`: `npm install` (Remotion 4.0.542). En `proyecto/public/`: `base.mp4`, `voz.wav` (audio de la base, 48 kHz) y `fx/` (los sonidos).
