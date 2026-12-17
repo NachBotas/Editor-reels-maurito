@@ -80,7 +80,7 @@ brdir = sp.get('brdir', os.path.join(os.path.dirname(os.path.abspath(__file__)),
 pub = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(out))), 'public', 'broll'); brs = []
 for p in sp['ph']:
     if not p.get('br'): continue
-    hits = glob.glob(os.path.join(brdir, '**', p['br']), recursive=True)
+    hits = [h for h in glob.glob(os.path.join(brdir, '**', p['br']), recursive=True) if '_no_usar' not in h]
     if not hits: raise SystemExit('no encuentro el b-roll ' + p['br'])
     os.makedirs(pub, exist_ok=True); shutil.copy(hits[0], os.path.join(pub, p['br']))
     t0 = round(p['k'] - 0.12, 2); brs.append(f"  {{t: {t0}, d: {p.get('brd', 1.7)}, src: '{p['br']}', o: {p.get('bro', 0.4)}}},")
