@@ -52,13 +52,12 @@ Son **fotos fijas** (se suben como imagen; Instagram las pasa a 15 s con música
 4. Componer 1080×1920 (fondo → tarjeta con sombra → cajas de texto) y exportar JPG.
 5. Subir a Drive en orden mezclado (`historia_01…`) y guardar el código en el repo.
 
-## Plantilla CLOSERS CLUB (dic 2026, para probar)
-- Fondo: negro con arcos dorados y logo CLOSERS CLUB arriba (privado: `trabajo/historias-closers/fondo_closers_club.png`).
-- Capas: gancho en caja blanca (Inter ExtraBold 60) debajo del logo, comprobante recortado como tarjeta (máx 780×900), burbuja del mensaje de WhatsApp superpuesta abajo (máx 880 de ancho), resultado en caja negra con brillo dorado (Inter ExtraBold 54).
-- Se recorta lo que haga falta para que entre. Un emoji al final de cada texto y textos distintos en cada historia ("BOOM 💥", "Ventita para arrancar ☕", "CERRAMOS CON ESTA 💣"…).
+## Plantilla CLOSERS CLUB (aprobada por Nacho, dic 2026)
+- **Objetivo:** mostrar que los alumnos venden, que parezca natural y no armado.
+- **Fondo:** negro con arcos dorados y logo CLOSERS CLUB arriba (privado: `trabajo/historias-closers/fondo_closers_club.png`).
+- **La captura del chat va entera y tal cual** (una sola tarjeta, todo el ancho, encabezado + comprobante + mensaje). Se puede recortar arriba/abajo para que entre, pero que se vea natural. Datos sensibles tapados como siempre.
+- **Un solo texto arriba, corto, en caja blanca:** "BOOM 💥", "TOP 🏆", "UNA MÁS 🔥", "SEGUIMOS 🔥", "OTRA VENTA DEL CLUB 🚀", "Y OTRA MÁS 💣". Ir alternando, sobre todo BOOM y TOP con el trofeo.
+- **NO** poner en el texto el nombre de la persona, el país, la moneda ni explicaciones ("cobrado en guaraníes", "desde Perú": NO).
+- **Emojis siempre de Apple** (PNG de Emojipedia), nunca los de Google/Noto.
 - Herramienta: `herramientas/componer_historias.py`.
-- **Objetivo (pedido de Nacho):** mostrar que los ALUMNOS venden. Que se vea que son de varios lugares y que se lea el nombre de pila del alumno, para que no parezca armado.
-  - El recorte del comprobante arranca en el encabezado de WhatsApp: nombre del alumno + código de país (+54, +51, +56…), con el apellido y los últimos dígitos tapados.
-  - Textos con el nombre del alumno y el país/moneda: "Sebastián 🇦🇷 cerró…", "Desde Perú 🇵🇪", "Cobrado en guaraníes 🇵🇾", "Y en Rep. Dominicana 🇩🇴".
-  - No repetir el mismo alumno seguido; alternar países y monedas (USD, CLP, PYG, DOP, ARS).
 - **Antes de subir a cualquier lado (Drive, Instagram) preguntarle a Nacho dónde.**

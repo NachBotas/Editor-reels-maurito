@@ -1,80 +1,45 @@
-# Arma historias de testimonios: fondo CLOSERS CLUB + captura (comprobante + mensaje) + textos estilo IG.
+# Historia de testimonio: fondo CLOSERS CLUB + captura del chat tal cual (una sola tarjeta) + un texto corto arriba con emoji de Apple.
 # Uso: HIST_DIR=<carpeta> python3 herramientas/componer_historias.py specs.json salida/
-# specs.json: [{"img":"<id captura>","rec":[x0,y0,x1,y1],"msg":[x0,y0,x1,y1],"hook":["texto"],"res":["linea 1","linea 2"]}]
-# Necesita fonts-noto-color-emoji (apt) e Inter. Ver skill historias-testimonios.
-import json, sys, re
+# specs.json: [{"img":"<id captura>","crop":[x0,y0,x1,y1],"hook":"BOOM 💥"}]
+# Emojis de Apple: PNG de 160 px por codepoint, se bajan de Emojipedia, p. ej.
+#   curl -o emoji_apple/1f4a5.png https://em-content.zobj.net/source/apple/391/collision_1f4a5.png
+#   (trophy_1f3c6, fire_1f525, rocket_1f680, bomb_1f4a3). No se suben al repo.
+import json, sys, os, re
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-import os
 S=os.environ.get('HIST_DIR','trabajo/historias-closers/')  # carpeta con hist_bg.png y historias/red/<id>.jpg
+EMO_DIR=os.environ.get('EMOJI_DIR',S+'emoji_apple/')   # PNG de emojis de Apple, nombre = codepoint hex (1f4a5.png)
 BG=Image.open(S+'hist_bg.png').convert('RGB')
-F_BOLD='/usr/share/fonts/truetype/inter/Inter-ExtraBold.ttf'
-import glob
-def font(w,sz):
-    c=[p for p in glob.glob('/usr/share/fonts/**/Inter*.?tf',recursive=True)+glob.glob('/usr/local/share/fonts/**/Inter*.?tf',recursive=True)+glob.glob('/root/.fonts/**/Inter*.?tf',recursive=True) if w in p.split('/')[-1] and 'Display' not in p and 'Italic' not in p]
-    return ImageFont.truetype(sorted(c,key=len)[0],sz)
-EMO=ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf',109)
-EMRE=re.compile('([\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\u2190-\u21FF\u2934\u2935\u203C\uFE0F\U0001F1E6-\U0001F1FF]+)')
-def emoji_img(e,h):
-    im=Image.new('RGBA',(160*len(e),160),(0,0,0,0)); ImageDraw.Draw(im).text((0,0),e,font=EMO,embedded_color=True)
-    im=im.crop(im.getbbox()); return im.resize((int(im.width*h/im.height),h),Image.LANCZOS)
-def measure(txt,f):
-    w=0
-    for seg in EMRE.split(txt):
-        if not seg: continue
-        if EMRE.fullmatch(seg): w+=emoji_img(seg,int(f.size*0.95)).width+4
-        else: w+=f.getlength(seg)
-    return int(w)
-def draw_line(canvas,xy,txt,f,fill):
-    x,y=xy; d=ImageDraw.Draw(canvas)
-    asc,desc=f.getmetrics()
-    for seg in EMRE.split(txt):
-        if not seg: continue
-        if EMRE.fullmatch(seg):
-            e=emoji_img(seg,int(f.size*0.95)); canvas.alpha_composite(e,(int(x)+2,int(y+asc-e.height+f.size*0.1))); x+=e.width+4
+F=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf',64)
+EMRE=re.compile('([\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\u203C\uFE0F]+)')
+def emoji(e,h):
+    cp='-'.join('%x'%ord(c) for c in e if c!='\ufe0f')
+    im=Image.open(EMO_DIR+cp+'.png').convert('RGBA'); return im.resize((h,h),Image.LANCZOS)
+def hook(cv,y,txt):
+    segs=[s for s in EMRE.split(txt) if s]; eh=int(F.size*1.05)
+    w=sum(emoji(s,eh).width+10 if EMRE.fullmatch(s) else F.getlength(s) for s in segs)
+    pad=34; H=int(F.size*1.45); W=int(w+2*pad); x0=(1080-W)//2
+    ImageDraw.Draw(cv).rounded_rectangle((x0,y,x0+W,y+H),20,fill=(255,255,255))
+    x=x0+pad; asc,_=F.getmetrics()
+    for s in segs:
+        if EMRE.fullmatch(s):
+            e=emoji(s,eh); cv.alpha_composite(e,(int(x)+6,y+(H-eh)//2)); x+=e.width+10
         else:
-            d.text((x,y),seg,font=f,fill=fill); x+=f.getlength(seg)
-def textbox(canvas,cy,lines,f,fg,bg,glow=None,pad=(30,16),r=18,lh=1.18):
-    asc,desc=f.getmetrics(); h1=int(f.size*lh)
-    ws=[measure(l,f) for l in lines]; W=max(ws)+2*pad[0]; H=h1*len(lines)+2*pad[1]
-    x0=(1080-W)//2; y0=int(cy)
-    if glow:
-        g=Image.new('RGBA',canvas.size,(0,0,0,0)); ImageDraw.Draw(g).rounded_rectangle((x0,y0,x0+W,y0+H),r,fill=glow+(200,))
-        g=g.filter(ImageFilter.GaussianBlur(26)); canvas.alpha_composite(g); canvas.alpha_composite(g)
-    ImageDraw.Draw(canvas).rounded_rectangle((x0,y0,x0+W,y0+H),r,fill=bg)
-    for i,l in enumerate(lines):
-        draw_line(canvas,((1080-ws[i])//2,y0+pad[1]+i*h1+(h1-f.size)//2-int(f.size*0.12)),l,f,fg)
-    return y0+H
-def card(src,box,maxw,maxh,radius=26,cap=9):
-    im=Image.open(src).convert('RGB').crop(box)
-    s=min(maxw/im.width,maxh/im.height,cap); im=im.resize((int(im.width*s),int(im.height*s)),Image.LANCZOS)
-    m=Image.new('L',im.size,0); ImageDraw.Draw(m).rounded_rectangle((0,0,im.width-1,im.height-1),radius,fill=255)
-    out=Image.new('RGBA',im.size); out.paste(im,(0,0),m); return out
-def shadow(canvas,img,xy):
-    sh=Image.new('RGBA',canvas.size,(0,0,0,0)); a=img.split()[3]
-    blk=Image.new('RGBA',img.size,(0,0,0,170)); sh.paste(blk,(xy[0],xy[1]+14),a)
-    canvas.alpha_composite(sh.filter(ImageFilter.GaussianBlur(24))); canvas.alpha_composite(img,xy)
-def build(spec,out):
+            ImageDraw.Draw(cv).text((x,y+(H-F.size)//2-int(F.size*0.14)),s,font=F,fill=(0,0,0)); x+=F.getlength(s)
+    return y+H
+def build(sp,out):
     cv=BG.convert('RGBA')
-    hook=spec['hook']; res=spec['res']
-    rc=card(S+'historias/red/'+spec['img']+'.jpg',spec['rec'],780,900)
-    mc=card(S+'historias/red/'+spec['img']+'.jpg',spec['msg'],880,440,30,1.15) if spec.get('msg') else Image.new('RGBA',(1,1),(0,0,0,0))
-    gap=-50 if spec.get('msg') else 0
-    total=rc.height+mc.height+gap
-    fh=font('ExtraBold',60); fr=font('ExtraBold',54)
-    top=420; ybot=1830
-    hookH=int(60*1.18)*len(hook)+32
-    resH=int(54*1.18)*len(res)+32
-    avail=ybot-top-hookH-resH-80
-    if total>avail:
-        k=avail/total; rc=rc.resize((int(rc.width*k),int(rc.height*k)),Image.LANCZOS); mc=mc.resize((int(mc.width*k),int(mc.height*k)),Image.LANCZOS); total=avail
-    free=avail-total; top=top+max(0,free//2)
-    y=textbox(cv,top,hook,fh,(0,0,0),(255,255,255))+40
-    shadow(cv,rc,((1080-rc.width)//2,y))
-    my=y+rc.height+gap
-    shadow(cv,mc,((1080-mc.width)//2,my))
-    y=my+mc.height+40
-    textbox(cv,y,res,fr,(255,255,255),(10,10,10),glow=(232,190,95))
+    im=Image.open(S+'historias/red/'+sp['img']+'.jpg').convert('RGB').crop(tuple(sp['crop']))
+    top=400; yb=1870; hh=int(F.size*1.45)+36
+    k=min(920/im.width,(yb-top-hh)/im.height); im=im.resize((int(im.width*k),int(im.height*k)),Image.LANCZOS)
+    top=top+max(0,(yb-top-hh-im.height)//2)
+    y=hook(cv,top,sp['hook'])+36
+    m=Image.new('L',im.size,0); ImageDraw.Draw(m).rounded_rectangle((0,0,im.width-1,im.height-1),34,fill=255)
+    card=Image.new('RGBA',im.size,(0,0,0,0)); card.paste(im,(0,0),m)
+    x=(1080-card.width)//2
+    sh=Image.new('RGBA',cv.size,(0,0,0,0)); sh.paste(Image.new('RGBA',card.size,(0,0,0,190)),(x,y+16),m)
+    cv.alpha_composite(sh.filter(ImageFilter.GaussianBlur(26)))
+    gl=Image.new('RGBA',cv.size,(0,0,0,0)); ImageDraw.Draw(gl).rounded_rectangle((x-3,y-3,x+card.width+3,y+card.height+3),36,outline=(214,176,96,150),width=3)
+    cv.alpha_composite(gl); cv.alpha_composite(card,(x,y))
     cv.convert('RGB').save(out,quality=93)
 if __name__=='__main__':
-    specs=json.load(open(sys.argv[1]))
-    for i,s in enumerate(specs,1): build(s,sys.argv[2]+'/ejemplo_%02d.jpg'%i); print(i)
+    for i,sp in enumerate(json.load(open(sys.argv[1])),1): build(sp,sys.argv[2]+'/historia_%02d.jpg'%i)
