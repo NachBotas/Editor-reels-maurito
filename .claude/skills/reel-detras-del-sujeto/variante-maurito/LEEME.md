@@ -40,3 +40,13 @@ Pista actual: "Dunes" de Andrewkn (freesound, CC0: no hace falta dar crédito), 
 - **Tamaño de textos** (palabra grande máx. 225 px, línea chica máx. 64 px; 190/54 le quedó chico a Nacho) para no tapar la cara; altura por video con `"y": [a, b]`.
 - **Íconos** (`"ic": ["laptop", ...]` en la frase, opcional `"ict"` = segundo): tarjeta de vidrio arriba de la cabeza, set Phosphor (MIT, carpeta `iconos/`), en 8–10 ideas clave por video.
 - **Voz más fuerte:** compresión suave + presencia en 3,2 kHz; master −12/−14 LUFS, picos −1,5 dB.
+
+## Gráficos de vidrio (campo `g` en cada frase del spec)
+Van arriba de la cabeza, en una tarjeta de vidrio, y se van con la frase. Usarlos en los momentos de plata o de resultados (2–3 por video), el resto con íconos.
+- Línea que sube: `{"type":"line","dir":"up","label":"por mes","to":6000,"pre":"US$"}` (`to` es opcional: contador que sube mientras se dibuja la línea).
+- Línea que baja (riesgo, pérdida, va en rojo): `{"type":"line","dir":"down","label":"trading / e-commerce"}`.
+- Barras que crecen: `{"type":"bars","vals":[100,200,300],"labels":["US$100","US$200","US$300"],"label":"por venta"}`; con `"to":1000,"pre":"US$"` suma un contador.
+- No inventar cifras: usar solo números que dice el video.
+
+## Íconos
+Phosphor Icons (phosphoricons.com, licencia MIT, gratis para uso comercial, sin crédito). Estilo "fill". Para sumar uno: `https://raw.githubusercontent.com/phosphor-icons/core/main/assets/fill/<nombre>-fill.svg` → guardarlo en `iconos/<nombre>.svg`.

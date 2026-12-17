@@ -25,6 +25,7 @@ for i, p in enumerate(ph):
     if p.get('neg'): s += ", neg: true"
     if p.get('pos'): s += ", pos: true"
     if p.get('ic'): s += ", ic: %s" % json.dumps(p['ic'])
+    if p.get('g'): s += ", g: %s" % json.dumps(p['g'], ensure_ascii=False)
     if p.get('ict') is not None: s += ", ict: %s" % p['ict']
     if p.get('white'): s += ", white: true"
     lines.append(s + "},")

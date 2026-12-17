@@ -23,7 +23,9 @@ function zoomAt(t: number) {
 }
 
 // phrases: small line above, giant keyword at its spoken time, optional small line below (right-aligned)
-type P = {a: number; top: string; key: string; k: number; bot?: string; b?: number; y: number; white?: boolean; neg?: boolean; pos?: boolean; low?: boolean; ic?: string[]; ict?: number};
+type P = {a: number; top: string; key: string; k: number; bot?: string; b?: number; y: number; white?: boolean; neg?: boolean; pos?: boolean; low?: boolean; ic?: string[]; ict?: number; g?: G};
+// gráfico de vidrio arriba de la cabeza: línea que sube/baja con contador, o barras que crecen
+type G = {type: 'line' | 'bars'; dir?: 'up' | 'down'; to?: number; from?: number; pre?: string; suf?: string; label?: string; vals?: number[]; labels?: string[]};
 const PH: P[] = [
   {a: 0.0, top: 'línea chica de ejemplo', key: 'palabra', k: 0.56, y: 1040},
   {a: 0.98, top: 'otra línea', key: 'clave', k: 1.52, bot: 'línea de abajo', b: 1.9, y: 1120},
@@ -67,6 +69,56 @@ const Icons: React.FC<{p: P; t: number; end: number}> = ({p, t, end}) => {
         <svg viewBox="0 0 256 256" width={box * 0.56} height={box * 0.56} fill="#fff" style={{filter: `drop-shadow(0 0 14px rgba(${col},0.85))`}} dangerouslySetInnerHTML={{__html: ICONS[name] || ''}} />
       </div>;
     })}
+  </div>;
+};
+
+// ===== GRÁFICOS (contador + línea o barras), mismo vidrio que los íconos =====
+const fmt = (v: number) => Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const UP = [0.08, 0.16, 0.12, 0.27, 0.23, 0.41, 0.37, 0.56, 0.52, 0.74, 0.95];
+const DOWN = [0.9, 0.82, 0.86, 0.66, 0.71, 0.5, 0.55, 0.36, 0.4, 0.2, 0.08];
+const Graph: React.FC<{p: P; t: number; end: number}> = ({p, t, end}) => {
+  const g = p.g; if (!g) return null;
+  const at = p.ict ?? p.k - 0.1;
+  const x = Easing.in(Easing.sin)(lin(t, end - 0.02, end - 0.02 + EXIT));
+  const qi = lin(t, at - 0.1, at + 0.35); const ei = Easing.out(Easing.back(1.4))(qi);
+  const pr = Easing.bezier(0.33, 0, 0.2, 1)(lin(t, at, at + 1.15)); // dibujo + contador
+  const neg = g.dir === 'down' || p.neg;
+  const C = neg ? SOLID_NEG : p.pos || g.type === 'bars' || g.dir === 'up' ? SOLID_POS : SOLID;
+  const rgb = neg ? '255,70,55' : C === SOLID_POS ? '50,210,120' : '55,150,240';
+  const W = 560, H = 190;
+  const num = g.to !== undefined ? (g.pre ?? '') + fmt((g.from ?? 0) + (g.to - (g.from ?? 0)) * pr) + (g.suf ?? '') : '';
+  let chart: React.ReactNode = null;
+  if (g.type === 'line') {
+    const ys = neg ? DOWN : UP; const pts = ys.map((v, i) => [i / (ys.length - 1) * W, H - v * H * 0.92 - 6]);
+    const d = pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
+    const fi = pr * (ys.length - 1); const i0 = Math.min(ys.length - 2, Math.floor(fi)); const fr = fi - i0;
+    const dot = [pts[i0][0] + (pts[i0 + 1][0] - pts[i0][0]) * fr, pts[i0][1] + (pts[i0 + 1][1] - pts[i0][1]) * fr];
+    chart = <svg width={W} height={H + 10} style={{overflow: 'visible'}}>
+      <defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={C} stopOpacity="0.45" /><stop offset="1" stopColor={C} stopOpacity="0" /></linearGradient>
+        <clipPath id="gc"><rect x="0" y="-20" width={dot[0]} height={H + 40} /></clipPath></defs>
+      {[0.25, 0.5, 0.75].map(v => <line key={v} x1="0" x2={W} y1={H * v} y2={H * v} stroke="rgba(255,255,255,0.12)" strokeWidth="2" />)}
+      <path d={d + ` L${W},${H} L0,${H} Z`} fill="url(#ga)" clipPath="url(#gc)" />
+      <path d={d} fill="none" stroke={C} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1" strokeDashoffset={1 - pr} style={{filter: `drop-shadow(0 0 10px rgba(${rgb},0.8))`}} />
+      <circle cx={dot[0]} cy={dot[1]} r={11} fill="#fff" style={{filter: `drop-shadow(0 0 12px rgba(${rgb},1))`}} />
+    </svg>;
+  } else {
+    const vals = g.vals ?? [1]; const mx = Math.max(...vals); const bw = Math.min(110, (W - (vals.length - 1) * 22) / vals.length);
+    chart = <div style={{display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 22, height: H + 10}}>
+      {vals.map((v, i) => { const q = Easing.out(Easing.cubic)(lin(t, at + i * 0.14, at + i * 0.14 + 0.5)); return <div key={i} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8}}>
+        <div style={{fontFamily: 'Nimbus Sans', fontWeight: 700, fontSize: 30, color: '#fff', opacity: q, letterSpacing: -0.5}}>{g.labels?.[i] ?? ''}</div>
+        <div style={{width: bw, height: Math.max(6, (H - 50) * (v / mx) * q), borderRadius: 14, background: `linear-gradient(180deg, ${C}, rgba(${rgb},0.55))`, boxShadow: `0 0 26px rgba(${rgb},0.55)`}} />
+      </div>; })}
+    </div>;
+  }
+  return <div style={{position: 'absolute', left: 0, right: 0, top: 165, display: 'flex', justifyContent: 'center', opacity: (1 - x) * Math.min(1, qi * 1.6), filter: `blur(${x * 14 + (1 - Math.min(1, qi * 1.4)) * 10}px)`}}>
+    <div style={{width: W + 70, padding: '26px 35px 24px', borderRadius: 46, background: 'rgba(255,255,255,0.13)', backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)', border: '1.5px solid rgba(255,255,255,0.32)',
+      boxShadow: `0 18px 48px rgba(0,0,0,0.28), 0 0 40px rgba(${rgb},0.22)`, transform: `translateY(${(1 - ei) * 40}px) scale(${0.8 + 0.2 * ei})`}}>
+      <div style={{display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 10}}>
+        <div style={{...SMALL, fontSize: 40, opacity: 0.9}}>{g.label ?? ''}</div>
+        {num && <div style={{fontFamily: 'Nimbus Sans', fontWeight: 700, fontSize: 64, color: C, letterSpacing: -2, textShadow: `0 0 24px rgba(${rgb},0.6)`}}>{num}</div>}
+      </div>
+      {chart}
+    </div>
   </div>;
 };
 const Phrase: React.FC<{p: P; t: number; front?: boolean; end: number}> = ({p, t, front, end}) => {
@@ -119,6 +171,7 @@ export const Main: React.FC = () => {
     {gray > 0 && <AbsoluteFill style={{opacity: 0.32 * gray, mixBlendMode: 'overlay', pointerEvents: 'none'}}>
       <svg width="1080" height="1920"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed={Math.floor(frame / 2)} stitchTiles="stitch" /><feColorMatrix type="saturate" values="0" /></filter><rect width="100%" height="100%" filter="url(#g)" /></svg>
     </AbsoluteFill>}
+    <AbsoluteFill>{live.map(i => <Graph key={'g' + i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 99} />)}</AbsoluteFill>
     <AbsoluteFill>{live.map(i => <Icons key={'i' + i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 99} />)}</AbsoluteFill>
     {/* text sits between the background and the person */}
     <AbsoluteFill>{live.map(i => <Phrase key={i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 99} />)}</AbsoluteFill>
