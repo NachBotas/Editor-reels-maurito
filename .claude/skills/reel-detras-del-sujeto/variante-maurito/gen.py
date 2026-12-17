@@ -35,7 +35,7 @@ for i, p in enumerate(ph):
         nxt = ph[i + 1]['a'] if i + 1 < len(ph) else T
         bw.append(f"[{round(p['k'] - 0.07, 2)}, {round(min(p['k'] + 1.2, nxt), 2)}]")
 # sounds: one per keyword landing (rotating, soft) + whoosh on section changes + riser on the white emphasis
-rot = [('finger_snap', .12), ('ui_animation', .1), ('sun_shine', .09), ('flicker_text_animation', .1), ('sun_shine_2', .1)]
+rot = [('finger_snap', .12), ('sun_shine', .09), ('finger_snap', .11), ('sun_shine_2', .09)]  # sin flicker_text_animation ni ui_animation: suenan a varios golpes juntos (a Nacho no le gustan)
 sfx = []; r = 0
 for p in ph:
     if p.get('white'):
