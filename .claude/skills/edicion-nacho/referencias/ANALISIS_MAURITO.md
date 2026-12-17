@@ -32,6 +32,6 @@ Las líneas chicas NO llevan sonido. Falta música: pedirle a Nacho un tema (Mau
 ### Música de fondo (pedido de Nacho)
 Estilo Iman Gadzhi: piano + cuerdas cinematográficas, todo el video, ~20 dB debajo de la voz (volumen 0,16 sobre un tema de −19 LUFS),
 fundido de entrada 0,7 s y de salida 1 s. No usar temas con derechos. Tema actual: "pianomotive (with strings)" de X3nus
-(freesound, CC-BY) → poner "Música: X3nus (freesound), CC-BY" en la descripción. Generador y pasos: `.claude/skills/reel-detras-del-sujeto/variante-maurito/`.
+(freesound, CC-BY) → poner "Música: X3nus (freesound), CC-BY" en la descripción. Generador y pasos: `.claude/skills/edicion-nacho/`.
 
-**Actualización:** la música pasó a ambiental tipo binaural, más baja y con ducking. Ver `variante-maurito/LEEME.md` y `musica_mix.sh`.
+**Actualización:** la música pasó a ambiental tipo binaural, más baja y con ducking. Ver `.claude/skills/edicion-nacho/SKILL.md`.

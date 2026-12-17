@@ -1,0 +1,16 @@
+{
+ "total": 12.0,
+ "cuts": [0, 4.2, 8.1],
+ "sections": [4.2],
+ "zoom": [[1.0, 1.05], [1.07, 1.11]],
+ "y": [1040, 1120],
+ "ph": [
+  {"a": 0.0, "top": "si querés ganar más", "key": "plata", "k": 0.9, "pos": true, "ic": ["money"]},
+  {"a": 1.6, "top": "", "key": "escuchá esto", "k": 1.7, "white": true},
+  {"a": 2.6, "top": "no necesitás", "key": "renunciar", "k": 3.3, "neg": true, "ic": ["briefcase"]},
+  {"a": 4.2, "top": "por cada venta te llevás", "key": "US$100-300", "k": 5.4, "pos": true,
+   "g": {"type": "bars", "vals": [100, 200, 300], "labels": ["US$100", "US$200", "US$300"], "label": "por venta"}},
+  {"a": 7.0, "top": "desde tu", "key": "casa", "k": 7.6, "ic": ["house", "laptop"]},
+  {"a": 8.1, "top": "comentame", "key": "«CLASE»", "k": 8.8, "bw": true, "bot": "y te la mando por privado", "b": 9.6, "ic": ["chat-circle-dots"]}
+ ]
+}

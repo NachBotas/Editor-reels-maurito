@@ -22,7 +22,8 @@ Estilo preferido para reels de público adulto: **vector plano editorial**, ver 
 
 ## Edición de videos reales (cabeza parlante) — reglas de Nacho
 
-- **Estilo aprobado para cabeza parlante: skill `.claude/skills/reel-detras-del-sujeto/`** (palabra gigante detrás de la persona, cristal azul/rojo con brillo suave, Helvetica, fade + desenfoque, zooms suaves). Seguirla punto por punto.
+- **Edición aprobada (la de siempre, rápida): skill `.claude/skills/edicion-nacho/`** (estilo Maurito sin recorte: color natural, subtítulos de dos niveles con color sólido y brillo, blanco y negro 15 fps con grano, íconos y gráficos de vidrio, 1,1×, música con ducking). Seguirla punto por punto.
+- Variante con la palabra detrás de la persona (más lenta, con recorte): skill `.claude/skills/reel-detras-del-sujeto/` (palabra gigante detrás de la persona, cristal azul/rojo con brillo suave, Helvetica, fade + desenfoque, zooms suaves). Seguirla punto por punto.
 - **No dibujar ilustraciones propias** (autitos, bolsas de plata, íconos hechos a mano, emojis dibujados). Quedan "pedorras".
 - Para mostrar algo se usan **clips, imágenes o assets que pasa Nacho** (o que consigamos juntos). Si falta un asset, pedirlo en vez de inventarlo.
 - Lo único hecho en código: subtítulos, carteles de texto sobrios y zooms (guía `.claude/skills/editar-reels-edits/`).
