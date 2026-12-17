@@ -51,3 +51,9 @@ Son **fotos fijas** (se suben como imagen; Instagram las pasa a 15 s con música
 3. Escribir gancho + resultado (+ remate) con la fórmula; mostrarle los textos a Nacho antes de exportar.
 4. Componer 1080×1920 (fondo → tarjeta con sombra → cajas de texto) y exportar JPG.
 5. Subir a Drive en orden mezclado (`historia_01…`) y guardar el código en el repo.
+
+## Plantilla CLOSERS CLUB (dic 2026, para probar)
+- Fondo: negro con arcos dorados y logo CLOSERS CLUB arriba (privado: `trabajo/historias-closers/fondo_closers_club.png`).
+- Capas: gancho en caja blanca (Inter ExtraBold 60) debajo del logo, comprobante recortado como tarjeta (máx 780×900), burbuja del mensaje de WhatsApp superpuesta abajo (máx 880 de ancho), resultado en caja negra con brillo dorado (Inter ExtraBold 54).
+- Se recorta lo que haga falta para que entre. Un emoji al final de cada texto y textos distintos en cada historia ("BOOM 💥", "Ventita para arrancar ☕", "CERRAMOS CON ESTA 💣"…).
+- Herramienta: `herramientas/componer_historias.py`.
