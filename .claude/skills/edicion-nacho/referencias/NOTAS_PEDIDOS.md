@@ -50,3 +50,5 @@ Van arriba de la cabeza, en una tarjeta de vidrio, y se van con la frase. Usarlo
 
 ## Íconos
 Phosphor Icons (phosphoricons.com, licencia MIT, gratis para uso comercial, sin crédito). Estilo "fill". Para sumar uno: `https://raw.githubusercontent.com/phosphor-icons/core/main/assets/fill/<nombre>-fill.svg` → guardarlo en `iconos/<nombre>.svg`.
+
+- Dic 2026: se probó mezclar sonidos de Openverse con el pack (video 2). A Nacho no le sumó nada: quedan **solo los sonidos de su pack**. La herramienta de Openverse sigue en `herramientas/` por si algún día hace falta algo puntual.

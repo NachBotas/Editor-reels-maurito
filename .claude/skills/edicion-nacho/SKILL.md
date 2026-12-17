@@ -78,7 +78,7 @@ Animación (ya está en la plantilla):
 - Nada de temblores, flashes ni golpes secos.
 
 ## Paso 7 — Sonidos (solo el pack de Nacho)
-**Solo los sonidos del pack de Nacho** (los de Mixkit no le gustaron: "no son los que estoy acostumbrado a ver en virales"). Uno por palabra clave, **rotando entre todos los del pack** para que no se repitan siempre los mismos 2, bajitos y de un solo golpe:
+**Solo los sonidos del pack de Nacho** (los de Mixkit no le gustaron: "no son los que estoy acostumbrado a ver en virales"; mezclarlos con Openverse tampoco sumó nada). Uno por palabra clave, **rotando entre todos los del pack** para que no se repitan siempre los mismos 2, bajitos y de un solo golpe:
 finger_snap (.12) · woosh (.07) · sun_shine (.09) · ui_riser (.06) · finger_snap (.11) · deep_woosh (.09) · sun_shine_2 (.11) · outro_logo_instagram (.05).
 Negativo: hit_shattered (.07). Momento clave: riser (.09) + deep_woosh (.16). Cambio de bloque: alternan woosh y deep_woosh.
 **Nunca** flicker_text_animation, ui_animation, ui_animations ni typing: suenan a varios golpes juntos.
