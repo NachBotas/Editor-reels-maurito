@@ -15,3 +15,10 @@
 | OmniVoice (motor de Voice Studio) | Voz gratis (licencia no comercial) | opcional | `OMNIVOICE=1 bash instalar.sh` · voz fija en `estilos-animacion/remotion-prueba/voz/` |
 | Demucs | Separar la voz del ruido (limpieza de voz) | opcional | `.venv/bin/pip install demucs` |
 | Blender (bpy) | Prueba 3D, descartada por lenta sin placa de video | — | `pip install bpy` |
+
+## Sonidos libres: Openverse
+`python3 -I herramientas/buscar_sfx_openverse.py "whoosh" [--bajar 6] [--dest carpeta] [--max-seg 2.5] [--licencias cc0]`
+Busca en Openverse (api.openverse.org, sonidos de Freesound y otros con licencia libre). No necesita instalar nada ni clave
+(sin clave: 20 resultados por búsqueda y límite de pedidos). Baja en WAV 48 kHz con pico a −3 dB, anota créditos en `creditos.txt`
+y avisa si un sonido tiene varios golpes (no usar). Por defecto solo CC0 (sin crédito); con `cc0,by` hay que dar crédito a los CC-BY.
+Ojo: para los reels Nacho prefiere su pack; esto es para buscar algo puntual.
