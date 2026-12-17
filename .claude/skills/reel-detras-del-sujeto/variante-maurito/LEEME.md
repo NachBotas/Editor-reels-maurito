@@ -22,7 +22,11 @@ Suma: blanco y negro a 15 fps con grano en las palabras fuertes, sonidos suaves 
    `fx/` (pack de Nacho) y `musica.mp3`.
 6. Revisar fotos sueltas (`remotion still`), exportar y masterizar con `scripts/master.sh` (−14/−15 LUFS).
 
-## Música
-Estilo Iman Gadzhi: piano + cuerdas cinematográficas, suave, debajo de la voz todo el video, con fundido al inicio y al final.
-No usar sus temas (tienen derechos). Usamos "pianomotive (with strings)" de X3nus (freesound, CC-BY):
-**hay que poner el crédito en la descripción del posteo**: "Música: X3nus (freesound), CC-BY".
+## Música (actualizado: ambiental tipo binaural)
+Nacho pidió música "tipo binaural" y más regulada. Se exporta el video SIN música (borrar la línea de `musica.mp3` del Main.tsx),
+se saca el audio de voz + efectos con `remotion render ... out/nomus.wav --codec=wav` (1 minuto) y se mezcla con
+`bash musica_mix.sh video.mp4 nomus.wav pista.mp3 inicio_s salida.mp4`:
+- cama ambiental 18 dB debajo de la voz (`BED=18`, se mide sola) + capa binaural muy suave (196/202 Hz, se nota con auriculares);
+- la música baja sola cuando él habla (sidechain) y sube un poco en las pausas; fundido de entrada y salida;
+- master a −14,5 LUFS, picos −2 dB.
+Pista actual: "Dunes" de Andrewkn (freesound, CC0: no hace falta dar crédito), desde el segundo 40.
