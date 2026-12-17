@@ -57,8 +57,8 @@ def build(spec,out):
     cv=BG.convert('RGBA')
     hook=spec['hook']; res=spec['res']
     rc=card(S+'historias/red/'+spec['img']+'.jpg',spec['rec'],780,900)
-    mc=card(S+'historias/red/'+spec['img']+'.jpg',spec['msg'],880,440,30,1.15)
-    gap=-50
+    mc=card(S+'historias/red/'+spec['img']+'.jpg',spec['msg'],880,440,30,1.15) if spec.get('msg') else Image.new('RGBA',(1,1),(0,0,0,0))
+    gap=-50 if spec.get('msg') else 0
     total=rc.height+mc.height+gap
     fh=font('ExtraBold',60); fr=font('ExtraBold',54)
     top=420; ybot=1830

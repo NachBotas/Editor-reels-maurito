@@ -57,3 +57,8 @@ Son **fotos fijas** (se suben como imagen; Instagram las pasa a 15 s con música
 - Capas: gancho en caja blanca (Inter ExtraBold 60) debajo del logo, comprobante recortado como tarjeta (máx 780×900), burbuja del mensaje de WhatsApp superpuesta abajo (máx 880 de ancho), resultado en caja negra con brillo dorado (Inter ExtraBold 54).
 - Se recorta lo que haga falta para que entre. Un emoji al final de cada texto y textos distintos en cada historia ("BOOM 💥", "Ventita para arrancar ☕", "CERRAMOS CON ESTA 💣"…).
 - Herramienta: `herramientas/componer_historias.py`.
+- **Objetivo (pedido de Nacho):** mostrar que los ALUMNOS venden. Que se vea que son de varios lugares y que se lea el nombre de pila del alumno, para que no parezca armado.
+  - El recorte del comprobante arranca en el encabezado de WhatsApp: nombre del alumno + código de país (+54, +51, +56…), con el apellido y los últimos dígitos tapados.
+  - Textos con el nombre del alumno y el país/moneda: "Sebastián 🇦🇷 cerró…", "Desde Perú 🇵🇪", "Cobrado en guaraníes 🇵🇾", "Y en Rep. Dominicana 🇩🇴".
+  - No repetir el mismo alumno seguido; alternar países y monedas (USD, CLP, PYG, DOP, ARS).
+- **Antes de subir a cualquier lado (Drive, Instagram) preguntarle a Nacho dónde.**
