@@ -186,6 +186,20 @@ const SFX: S[] = [
   fx(8.93, 'sun_shine_2', .12),
 ];
 
+// B-roll: clips de Nacho a pantalla completa en algunas palabras clave (2-3 por video), con fundido + desenfoque y un empuje suave
+type BRc = {t: number; d: number; src: string; o: number};
+const BR: BRc[] = [];
+const BRoll: React.FC<{b: BRc; t: number}> = ({b, t}) => {
+  const q = Math.min(lin(t, b.t, b.t + 0.2), 1 - lin(t, b.t + b.d - 0.2, b.t + b.d));
+  if (q <= 0) return null;
+  const s = 1.03 + 0.06 * lin(t, b.t, b.t + b.d);
+  return <AbsoluteFill style={{opacity: q, filter: `blur(${(1 - q) * 10}px)`}}>
+    <Sequence from={Math.round(b.t * 30)} layout="none">
+      <OffthreadVideo src={staticFile('broll/' + b.src)} startFrom={Math.round(b.o * 30)} muted style={{width: 1080, height: 1920, objectFit: 'cover', transform: `scale(${s})`}} />
+    </Sequence>
+  </AbsoluteFill>;
+};
+
 export const Main: React.FC = () => {
   const frame = useCurrentFrame(); const {fps} = useVideoConfig(); const t = frame / fps;
   const z = zoomAt(t);
@@ -203,6 +217,7 @@ export const Main: React.FC = () => {
     {gray > 0 && <AbsoluteFill style={{opacity: 0.32 * gray, mixBlendMode: 'overlay', pointerEvents: 'none'}}>
       <svg width="1080" height="1920"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed={Math.floor(frame / 2)} stitchTiles="stitch" /><feColorMatrix type="saturate" values="0" /></filter><rect width="100%" height="100%" filter="url(#g)" /></svg>
     </AbsoluteFill>}
+    {BR.map((b, i) => <BRoll key={'b' + i} b={b} t={t} />)}
     <AbsoluteFill>{live.map(i => <Shots key={'s' + i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 99} />)}</AbsoluteFill>
     <AbsoluteFill>{live.map(i => <Graph key={'g' + i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 99} />)}</AbsoluteFill>
     <AbsoluteFill>{live.map(i => <Icons key={'i' + i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 99} />)}</AbsoluteFill>

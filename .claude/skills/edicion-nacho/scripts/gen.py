@@ -74,6 +74,18 @@ body = {}
 for n in used:
     svg = open(os.path.join(icd, n + '.svg')).read()
     body[n] = re.sub(r'^.*?<svg[^>]*>|</svg>\s*$', '', svg, flags=re.S)
+# B-roll: ph[i]['br'] = archivo (en trabajo/brolls/<categoria>/), entra en la palabra clave
+import shutil, glob
+brdir = sp.get('brdir', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', 'trabajo', 'brolls'))
+pub = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(out))), 'public', 'broll'); brs = []
+for p in sp['ph']:
+    if not p.get('br'): continue
+    hits = glob.glob(os.path.join(brdir, '**', p['br']), recursive=True)
+    if not hits: raise SystemExit('no encuentro el b-roll ' + p['br'])
+    os.makedirs(pub, exist_ok=True); shutil.copy(hits[0], os.path.join(pub, p['br']))
+    t0 = round(p['k'] - 0.12, 2); brs.append(f"  {{t: {t0}, d: {p.get('brd', 1.7)}, src: '{p['br']}', o: {p.get('bro', 0.4)}}},")
+    s = s.replace("const SFX: S[] = [\n", f"const SFX: S[] = [\n  fx({t0}, 'woosh', .08),\n", 1)
+s = s.replace("const BR: BRc[] = [];", "const BR: BRc[] = [\n" + "\n".join(brs) + "\n];")
 s = s.replace("const ICONS: Record<string, string> = {};", "const ICONS: Record<string, string> = " + json.dumps(body) + ";")
 open(out, 'w').write(s)
 print('ok', len(lines), 'frases', len(bw), 'B/N', len(sfx), 'sonidos')

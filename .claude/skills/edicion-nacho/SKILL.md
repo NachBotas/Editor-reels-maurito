@@ -77,6 +77,9 @@ Animación (ya está en la plantilla):
 - Si se ve la pierna o la piel de abajo: `"zoom": [[1.2,1.25],[1.27,1.32]]` (centro en y = 600). El zoom NO agranda los textos.
 - Nada de temblores, flashes ni golpes secos.
 
+## B-roll (2-3 por video, no más)
+Clips de Nacho a pantalla completa en palabras clave, para sumar dinamismo junto con los íconos. En el spec: `"br": "archivo.mp4"` en la frase (opcional `brd` duración, default 1,7 s; `bro` desde qué segundo del clip, default 0,4). `gen.py` busca el archivo en `trabajo/brolls/**` (catálogo en `trabajo/brolls/CATALOGO.md`), lo copia a `public/broll/`, lo hace entrar en la palabra clave con fundido + desenfoque y empuje suave, y le suma un woosh bajito. En esa frase sacar íconos/gráficos y poner `nobw`. Elegir clips que ilustren lo que dice (llamada → notebook, casa → sillón, viajar/cambió la vida → avión, aprender → iPad). Nunca en el gancho (los primeros 2 s se ve a la persona).
+
 ## Paso 7 — Sonidos (solo el pack de Nacho)
 **Solo los sonidos del pack de Nacho** (los de Mixkit no le gustaron: "no son los que estoy acostumbrado a ver en virales"; mezclarlos con Openverse tampoco sumó nada). Uno por palabra clave, **rotando entre todos los del pack** para que no se repitan siempre los mismos 2, bajitos y de un solo golpe:
 finger_snap (.12) · woosh (.07) · sun_shine (.09) · ui_riser (.06) · finger_snap (.11) · deep_woosh (.09) · sun_shine_2 (.11) · outro_logo_instagram (.05).
