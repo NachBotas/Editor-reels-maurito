@@ -39,6 +39,8 @@ for i, p in enumerate(ph):
 # sounds: one per keyword landing (rotating, soft) + whoosh on section changes + riser on the white emphasis
 rot = [('finger_snap', .12), ('woosh', .07), ('sun_shine', .09), ('ui_riser', .06), ('finger_snap', .11), ('deep_woosh', .09), ('sun_shine_2', .11), ('outro_logo_instagram', .05)]  # solo el pack de Nacho, variando. Nunca flicker_text_animation, ui_animation(s) ni typing: suenan a varios golpes
 wrot = [('woosh', .1), ('deep_woosh', .13)]  # cambios de bloque, alternando
+# prueba de otros sonidos sin tocar el default: el spec puede traer su propia rotación
+rot = [tuple(x) for x in sp.get('rot', rot)]; wrot = [tuple(x) for x in sp.get('wrot', wrot)]
 sfx = []; r = 0
 for p in ph:
     if p.get('white'):
