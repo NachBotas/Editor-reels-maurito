@@ -11,17 +11,21 @@ zk = []
 for i in range(len(cuts) - 1):
     a, b = cuts[i], cuts[i + 1]
     if b - a < 0.35: continue
-    z0, z1 = (1.0, 1.05) if i % 2 == 0 else (1.07, 1.11)
+    ZA, ZB = sp.get('zoom', [[1.0, 1.05], [1.07, 1.11]])
+    z0, z1 = ZA if i % 2 == 0 else ZB
     zk.append(f"  [[{a}, {z0}], [{round(b - 0.03, 2)}, {z1}]],")
 ph = sp['ph']; lines = []
 for i, p in enumerate(ph):
-    y = 1040 if i % 2 == 0 else 1120
+    YA, YB = sp.get('y', [1040, 1120])
+    y = YA if i % 2 == 0 else YB
     d = {'a': p['a'], 'top': p.get('top', ''), 'key': p['key'], 'k': p['k']}
     s = "  {a: %s, top: %s, key: %s, k: %s" % (p['a'], json.dumps(p.get('top', ''), ensure_ascii=False), json.dumps(p['key'], ensure_ascii=False), p['k'])
     if p.get('bot'): s += ", bot: %s, b: %s" % (json.dumps(p['bot'], ensure_ascii=False), p['b'])
     s += f", y: {y}"
     if p.get('neg'): s += ", neg: true"
     if p.get('pos'): s += ", pos: true"
+    if p.get('ic'): s += ", ic: %s" % json.dumps(p['ic'])
+    if p.get('ict') is not None: s += ", ict: %s" % p['ict']
     if p.get('white'): s += ", white: true"
     lines.append(s + "},")
 # black & white windows on the strong words
@@ -56,5 +60,13 @@ s = re.sub(r"const BW: \[number, number\]\[\] = \[.*?\];", "const BW: [number, n
 mf, mv = sp.get('music_from', 28), sp.get('music_vol', 0.16)
 s = s.replace("    <Audio src={staticFile('voz.wav')} />", f"""    <Audio src={{staticFile('voz.wav')}} />
     <Audio src={{staticFile('musica.mp3')}} startFrom={{{int(mf * 30)}}} volume={{(f: number) => {mv} * Math.min(1, f / 20, ({int(T * 30)} - f) / 30)}} />""")
+# icons: inline the Phosphor 'fill' SVG bodies the spec uses
+icd = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'iconos')
+used = sorted({n for p in sp['ph'] for n in p.get('ic', [])})
+body = {}
+for n in used:
+    svg = open(os.path.join(icd, n + '.svg')).read()
+    body[n] = re.sub(r'^.*?<svg[^>]*>|</svg>\s*$', '', svg, flags=re.S)
+s = s.replace("const ICONS: Record<string, string> = {};", "const ICONS: Record<string, string> = " + json.dumps(body) + ";")
 open(out, 'w').write(s)
 print('ok', len(lines), 'frases', len(bw), 'B/N', len(sfx), 'sonidos')

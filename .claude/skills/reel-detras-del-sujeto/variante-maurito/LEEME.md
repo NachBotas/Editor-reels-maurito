@@ -32,7 +32,11 @@ se saca el audio de voz + efectos con `remotion render ... out/nomus.wav --codec
 Pista actual: "Dunes" de Andrewkn (freesound, CC0: no hace falta dar crédito), desde el segundo 40.
 
 ## Últimos pedidos de Nacho (dic 2026)
-- **Velocidad 1,15×** en todo el video: `setpts=PTS/1.15` en la imagen y `atempo=1.15` en voz + efectos (no cambia el tono).
+- **Velocidad 1,1×** (1,15 no respetaba las pausas) en todo el video: `setpts=PTS/1.1` en la imagen y `atempo=1.1` en voz + efectos (no cambia el tono).
 - **Colores:** alternar azul (un poco más oscuro que antes) y verde para lo positivo; rojo para lo negativo.
 - **Música:** la que pasa Nacho, más presente: `BED=7 BIN=0 bash musica_mix.sh ...` (7 dB debajo de la voz, sin capa binaural, con ducking).
   Ojo: si es un tema comercial, Instagram puede silenciarlo; la alternativa es exportar sin música y elegirlo en Instagram.
+- **Zoom por video** (`"zoom": [[z0,z1],[z0,z1]]` en el spec): si se ve la pierna/piel, 1,2–1,32 con centro en y=600. Los textos NO se agrandan con el zoom.
+- **Textos más chicos** (palabra grande máx. 190 px, línea chica máx. 54 px) para no tapar la cara; altura por video con `"y": [a, b]`.
+- **Íconos** (`"ic": ["laptop", ...]` en la frase, opcional `"ict"` = segundo): tarjeta de vidrio arriba de la cabeza, set Phosphor (MIT, carpeta `iconos/`), en 8–10 ideas clave por video.
+- **Voz más fuerte:** compresión suave + presencia en 3,2 kHz; master −12/−14 LUFS, picos −1,5 dB.
