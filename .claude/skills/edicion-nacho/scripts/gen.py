@@ -36,7 +36,8 @@ for i, p in enumerate(ph):
         nxt = ph[i + 1]['a'] if i + 1 < len(ph) else T
         bw.append(f"[{round(p['k'] - 0.07, 2)}, {round(min(p['k'] + 1.2, nxt), 2)}]")
 # sounds: one per keyword landing (rotating, soft) + whoosh on section changes + riser on the white emphasis
-rot = [('finger_snap', .12), ('sun_shine', .09), ('finger_snap', .11), ('sun_shine_2', .09)]  # sin flicker_text_animation ni ui_animation: suenan a varios golpes juntos (a Nacho no le gustan)
+rot = [('finger_snap', .12), ('bubble_click', .10), ('sun_shine', .09), ('interface_click', .09), ('finger_snap', .11), ('pop_whoosh', .09), ('sun_shine_2', .09), ('classic_click', .09), ('box_check_click', .09)]  # variado (Nacho: se repetía). Nunca flicker_text_animation ni ui_animation: suenan a varios golpes juntos
+wrot = [('woosh', .1), ('air_sweep', .1), ('small_sweep', .1), ('quick_swoosh', .1)]  # cambios de bloque, rotando
 sfx = []; r = 0
 for p in ph:
     if p.get('white'):
@@ -46,8 +47,9 @@ for p in ph:
     else:
         f, v = rot[r % len(rot)]; r += 1
         sfx.append(f"  fx({p['k']}, '{f}', {v}),")
-for t in sp.get('sections', []):
-    sfx.append(f"  fx({t}, 'woosh', .1),")
+for j, t in enumerate(sp.get('sections', [])):
+    f, v = wrot[j % len(wrot)]
+    sfx.append(f"  fx({t}, '{f}', {v}),")
 s = tpl
 s = re.sub(r"export const TOTAL = [0-9.]+;", f"export const TOTAL = {T};", s)
 s = re.sub(r"const BASE_END = [0-9.]+;", f"const BASE_END = {TB}; // después se congela el último cuadro con el CTA", s)
