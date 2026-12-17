@@ -37,6 +37,6 @@ Pista actual: "Dunes" de Andrewkn (freesound, CC0: no hace falta dar crédito), 
 - **Música:** la que pasa Nacho, más presente: `BED=7 BIN=0 bash musica_mix.sh ...` (7 dB debajo de la voz, sin capa binaural, con ducking).
   Ojo: si es un tema comercial, Instagram puede silenciarlo; la alternativa es exportar sin música y elegirlo en Instagram.
 - **Zoom por video** (`"zoom": [[z0,z1],[z0,z1]]` en el spec): si se ve la pierna/piel, 1,2–1,32 con centro en y=600. Los textos NO se agrandan con el zoom.
-- **Textos más chicos** (palabra grande máx. 190 px, línea chica máx. 54 px) para no tapar la cara; altura por video con `"y": [a, b]`.
+- **Tamaño de textos** (palabra grande máx. 225 px, línea chica máx. 64 px; 190/54 le quedó chico a Nacho) para no tapar la cara; altura por video con `"y": [a, b]`.
 - **Íconos** (`"ic": ["laptop", ...]` en la frase, opcional `"ict"` = segundo): tarjeta de vidrio arriba de la cabeza, set Phosphor (MIT, carpeta `iconos/`), en 8–10 ideas clave por video.
 - **Voz más fuerte:** compresión suave + presencia en 3,2 kHz; master −12/−14 LUFS, picos −1,5 dB.
