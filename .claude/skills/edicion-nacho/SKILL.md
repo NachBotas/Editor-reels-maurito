@@ -1,11 +1,15 @@
 ---
 name: edicion-nacho
-description: Edita un video real de cabeza parlante (vertical, DJI Osmo en D-Log o celular) con el estilo aprobado por Nacho: cortes limpios por tomas, color natural, subtítulos de dos niveles (línea chica itálica + palabra clave gigante con color sólido y brillo, letra por letra con fade y desenfoque), blanco y negro a 15 fps con grano en las palabras fuertes, íconos y gráficos de plata en tarjetas de vidrio, zooms suaves con curva, pocos sonidos suaves, música de fondo con ducking y velocidad 1,1×. Usala cuando Nacho pida "editá este video", "con el estilo de Maurito", "como los del closer", "con la edición de siempre".
+description: Edita un video real de cabeza parlante (vertical, DJI Osmo en D-Log o celular) con el estilo aprobado por Nacho: cortes limpios por tomas, color natural, subtítulos de dos niveles (línea chica itálica + palabra clave gigante con color sólido y brillo, letra por letra con fade y desenfoque), blanco y negro a 15 fps con grano en las palabras fuertes, íconos y gráficos de plata en tarjetas de vidrio, zooms suaves con curva, pocos sonidos suaves, música de fondo con ducking y velocidad normal o 1,1× (preguntar). Usala cuando Nacho pida "editá este video", "con el estilo de Maurito", "como los del closer", "con la edición de siempre".
 ---
 
 # Edición Nacho (estilo Maurito, sin recorte)
 
 Todo lo que Nacho aprobó en diciembre de 2026, punto por punto. Seguirlo tal cual; si algo no está acá, preguntar.
+
+## Antes de arrancar: preguntar
+- **Velocidad:** "¿Lo dejamos a velocidad normal o a 1,1×?" (con la herramienta de preguntas, 1,1× como recomendada). No asumirla.
+- La música, si no la dijo (ver la lista de temas abajo).
 
 ## Reglas que nunca se rompen
 1. **Nada de ilustraciones dibujadas a mano** (autitos, bolsas de plata hechas en código, emojis dibujados). Solo: subtítulos, carteles sobrios, íconos del set Phosphor, gráficos de vidrio (línea / barras) y assets que pase Nacho.
@@ -79,9 +83,9 @@ Negativo: hit_shattered (.07). Momento clave: riser (.09) + deep_woosh (.16). Ca
 1. `proyecto/`: `npm install` (Remotion 4.0.542). En `proyecto/public/`: `base.mp4`, `voz.wav` (audio de la base, 48 kHz) y `fx/` (los sonidos).
 2. `python3 scripts/gen.py spec.json proyecto/src/Main.tsx`.
 3. Revisar fotos sueltas: `npx remotion still src/index.ts Reel chk/f.png --frame=N --scale=0.3` (que no tape la cara, que no se salga del borde).
-4. Exportar: `bash scripts/exportar.sh proyecto/ musica/tema.mp3 final.mp4 [inicio_musica] [6]`. Hace:
-   - imagen sin música → **velocidad 1,1×** (`setpts=PTS/1.1`) — 1,15 no respeta las pausas;
-   - voz + efectos con `atempo=1.1` (no cambia el tono);
+4. Exportar: `bash scripts/exportar.sh proyecto/ musica/tema.mp3 final.mp4 [inicio_musica] [6] [1.1 | 1]` (el último es la velocidad, por defecto 1,1). Hace:
+   - imagen sin música → **la velocidad que eligió Nacho**: 1,1× (`setpts=PTS/1.1`) o normal (1). 1,15 no respeta las pausas: no usarla;
+   - voz + efectos con `atempo` a la misma velocidad (no cambia el tono);
    - mezcla (`musica_mix.sh`): voz con compresión suave + presencia en 3,2 kHz (más fuerte y clara para Reels), música **6 dB debajo de la voz** (`BED=6`, se mide sola) que baja cuando habla (sidechain), fundidos de entrada y salida;
    - master ≈ −13,5/−14 LUFS, picos ≈ −2 dB.
 
@@ -96,6 +100,6 @@ Son temas comerciales: Instagram puede silenciar el audio o bajar el alcance. Si
 - [ ] Verde en lo positivo, rojo en lo negativo, un solo momento blanco.
 - [ ] Íconos en 10–15 ideas, 2–3 gráficos, sin cifras inventadas.
 - [ ] Sonidos suaves, ninguno de varios golpes.
-- [ ] 1,1×, voz clara, música presente pero debajo, −13,5/−14 LUFS.
+- [ ] Velocidad la que eligió (normal o 1,1×), voz clara, música presente pero debajo, −13,5/−14 LUFS.
 
 Referencias y análisis: `referencias/` (Maurito, los dos reels de subtítulos, notas de cada pedido).
