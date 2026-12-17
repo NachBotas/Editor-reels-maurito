@@ -37,6 +37,7 @@ Cada frase `ph`:
 - `a` = cuándo entra la línea chica; `top` = línea chica (lo que dice antes de la palabra clave).
 - `key` = **palabra clave gigante** (1–2 palabras o una cifra: `US$100-300`, `«CLASE»`); `k` = el segundo exacto en que la dice.
 - `bot` / `b` = línea chica de abajo, opcional (se alinea a la derecha).
+- **CTA al final:** la última frase (`comentame «PALABRA»`) queda en pantalla **3 s más** después de que termina de hablar, para que la gente la pueda escribir: el último cuadro se congela con el CTA y la música sigue y baja. Se ajusta con `"hold"` en el spec (por defecto 3).
 - Una frase cada 1,5–3 s. Que la línea chica + la clave lean como la frase que dice.
 
 Colores (sólidos, nunca degradé, con brillo suave del mismo color):
@@ -61,8 +62,8 @@ Animación (ya está en la plantilla):
 - Uno cada 3–7 s, nunca dos seguidos (`nobw: true` para evitarlo).
 
 ## Paso 5 — Íconos y gráficos (arriba de la cabeza, tarjetas de vidrio)
-- **Íconos:** `"ic": ["laptop", "wifi-high"]` (1 a 3) en la frase; opcional `"ict"` = segundo en que entran (por defecto con la clave). Entran con pop suave + desenfoque y se van con la frase. En 10–15 ideas clave por video, no en todas.
-- **Gráficos** (`"g"`), 2–3 por video en los momentos de plata o resultados:
+- **Íconos:** `"ic": ["laptop", "wifi-high"]` (1 a 3) en la frase; opcional `"ict"` = segundo en que entran (por defecto con la clave). Entran con pop suave + desenfoque y se van con la frase. **Pocos: 5–7 íconos por video** (Nacho: "te abusaste de la cantidad de íconos"), solo en las ideas más visuales; nunca dos frases seguidas con ícono.
+- **Gráficos** (`"g"`), 3–4 por video en los momentos de plata o resultados:
   - Línea que sube (verde) con contador opcional: `{"type":"line","dir":"up","label":"por mes","to":6000,"pre":"US$"}`.
   - Línea que baja (roja), para riesgo o pérdida: `{"type":"line","dir":"down","label":"trading / e-commerce"}`.
   - Barras que crecen: `{"type":"bars","vals":[100,200,300],"labels":["US$100","US$200","US$300"],"label":"por venta"}`; con `"to":1000,"pre":"US$"` suma un contador.
@@ -98,7 +99,8 @@ Son temas comerciales: Instagram puede silenciar el audio o bajar el alcance. Si
 - [ ] Ninguna toma con error o repetida.
 - [ ] Textos legibles, sin tapar la cara; nada blanco sobre la remera blanca.
 - [ ] Verde en lo positivo, rojo en lo negativo, un solo momento blanco.
-- [ ] Íconos en 10–15 ideas, 2–3 gráficos, sin cifras inventadas.
+- [ ] 5–7 íconos y 3–4 gráficos en todo el video, sin cifras inventadas.
+- [ ] El CTA queda en pantalla 3 s después de que lo dice (`hold`).
 - [ ] Sonidos suaves, ninguno de varios golpes.
 - [ ] Velocidad la que eligió (normal o 1,1×), voz clara, música presente pero debajo, −13,5/−14 LUFS.
 

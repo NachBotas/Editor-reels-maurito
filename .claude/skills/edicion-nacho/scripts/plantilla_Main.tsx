@@ -4,6 +4,7 @@ import {AbsoluteFill, Audio, Freeze, OffthreadVideo, Sequence, staticFile, useCu
 // Style: "palabra gigante detrás de la persona" (estilos-subtitulos/DETRAS_DEL_SUJETO.md)
 // two levels: small white italic line + ONE giant "cristal" keyword, behind the person (per-frame matte)
 export const TOTAL = 10.25;
+const BASE_END = 10.25;
 const NFR = 302; // frames in base.mp4 / matte
 const lin = (t: number, a: number, b: number) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 const io = Easing.bezier(0.45, 0, 0.55, 1);   // soft curved zoom
@@ -166,7 +167,7 @@ export const Main: React.FC = () => {
   return <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
     {/* Maurito: in the B&W moments the image stutters at ~15 fps and gets film grain */}
     <AbsoluteFill style={{...cam, filter: `grayscale(${gray}) contrast(${1 + 0.1 * gray})`}}>
-      {gray > 0.5 ? <Freeze frame={Math.floor(frame / 2) * 2}><OffthreadVideo src={staticFile('base.mp4')} muted /></Freeze> : <OffthreadVideo src={staticFile('base.mp4')} muted />}
+      {t >= BASE_END - 0.04 ? <Freeze frame={Math.floor(BASE_END * 30) - 2}><OffthreadVideo src={staticFile('base.mp4')} muted /></Freeze> : gray > 0.5 ? <Freeze frame={Math.floor(frame / 2) * 2}><OffthreadVideo src={staticFile('base.mp4')} muted /></Freeze> : <OffthreadVideo src={staticFile('base.mp4')} muted />}
     </AbsoluteFill>
     {gray > 0 && <AbsoluteFill style={{opacity: 0.32 * gray, mixBlendMode: 'overlay', pointerEvents: 'none'}}>
       <svg width="1080" height="1920"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed={Math.floor(frame / 2)} stitchTiles="stitch" /><feColorMatrix type="saturate" values="0" /></filter><rect width="100%" height="100%" filter="url(#g)" /></svg>

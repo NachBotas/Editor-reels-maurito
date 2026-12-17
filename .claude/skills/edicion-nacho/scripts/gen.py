@@ -5,7 +5,7 @@ import json, sys, re
 import os
 tpl = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plantilla_Main.tsx')).read()
 sp = json.load(open(sys.argv[1])); out = sys.argv[2]
-T = sp['total']; cuts = sp['cuts'] + [T]
+TB = sp['total']; HOLD = sp.get('hold', 3.0); T = round(TB + HOLD, 2); cuts = sp['cuts'] + [T]  # HOLD: el CTA queda en pantalla 3 s más al final
 # zoom: one soft curve per take, alternating framing so each cut reads
 zk = []
 for i in range(len(cuts) - 1):
@@ -50,6 +50,7 @@ for t in sp.get('sections', []):
     sfx.append(f"  fx({t}, 'woosh', .1),")
 s = tpl
 s = re.sub(r"export const TOTAL = [0-9.]+;", f"export const TOTAL = {T};", s)
+s = re.sub(r"const BASE_END = [0-9.]+;", f"const BASE_END = {TB}; // después se congela el último cuadro con el CTA", s)
 a = s.index('const ZK: [number, number][][] = ['); b = s.index('];', a) + 2
 s = s[:a] + "const ZK: [number, number][][] = [\n" + "\n".join(zk) + "\n];" + s[b:]
 a = s.index('const PH: P[] = ['); b = s.index('];', a) + 2
