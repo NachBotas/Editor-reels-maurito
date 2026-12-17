@@ -24,7 +24,7 @@ function zoomAt(t: number) {
 }
 
 // phrases: small line above, giant keyword at its spoken time, optional small line below (right-aligned)
-type P = {a: number; top: string; key: string; k: number; bot?: string; b?: number; y: number; white?: boolean; neg?: boolean; pos?: boolean; low?: boolean; ic?: string[]; ict?: number; g?: G};
+type P = {a: number; top: string; key: string; k: number; bot?: string; b?: number; y: number; white?: boolean; neg?: boolean; pos?: boolean; low?: boolean; ic?: string[]; ict?: number; g?: G; img?: string[]};
 // gráfico de vidrio arriba de la cabeza: línea que sube/baja con contador, o barras que crecen
 type G = {type: 'line' | 'bars'; dir?: 'up' | 'down'; to?: number; from?: number; pre?: string; suf?: string; label?: string; vals?: number[]; labels?: string[]};
 const PH: P[] = [
@@ -122,6 +122,30 @@ const Graph: React.FC<{p: P; t: number; end: number}> = ({p, t, end}) => {
     </div>
   </div>;
 };
+
+// ===== COMPROBANTES / CAPTURAS (assets de Nacho, con datos sensibles tapados) en public/comp/ =====
+// entran uno detrás del otro como tarjetas apiladas, levemente giradas, con pop + desenfoque; la imagen de fondo se oscurece un poco
+const ROT = [-3, 2.5, -2, 3, -2.5];
+const OFF = [-55, 50, -40, 55, 0]; // corrimiento horizontal; se apilan hacia abajo
+const Shots: React.FC<{p: P; t: number; end: number}> = ({p, t, end}) => {
+  if (!p.img || !p.img.length) return null;
+  const at = p.ict ?? p.k - 0.2;
+  const x = Easing.in(Easing.sin)(lin(t, end - 0.02, end - 0.02 + EXIT));
+  const dim = Math.min(1, lin(t, at - 0.2, at + 0.2)) * (1 - x);
+  return <AbsoluteFill style={{opacity: 1 - x, filter: `blur(${x * 14}px)`}}>
+    <AbsoluteFill style={{background: `rgba(0,0,0,${0.35 * dim})`}} />
+    <div style={{position: 'absolute', left: 0, right: 0, top: 170, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
+    {p.img.map((src, j) => {
+      const st = at + j * 0.32; const q = lin(t, st, st + 0.45); const e = Easing.out(Easing.back(1.5))(q);
+      const ox = OFF[j % OFF.length];
+      return <div key={j} style={{width: 470, marginTop: j ? 6 : 0, opacity: Math.min(1, q * 1.8), position: 'relative', zIndex: j,
+        transform: `translateX(${ox}px) translateY(${(1 - e) * 90}px) rotate(${ROT[j % ROT.length] * (0.6 + 0.4 * e)}deg) scale(${0.75 + 0.25 * e})`, filter: `blur(${(1 - Math.min(1, q * 1.5)) * 12}px)`}}>
+        <img src={staticFile('comp/' + src)} style={{width: '100%', borderRadius: 24, boxShadow: '0 20px 50px rgba(0,0,0,0.45)', display: 'block'}} />
+      </div>;
+    })}
+    </div>
+  </AbsoluteFill>;
+};
 const Phrase: React.FC<{p: P; t: number; front?: boolean; end: number}> = ({p, t, front, end}) => {
   const x = Easing.in(Easing.sin)(lin(t, end - 0.02, end - 0.02 + EXIT));
   const drift = -14 * io(lin(t, p.a, end + EXIT)); // slow float up while on screen
@@ -172,6 +196,7 @@ export const Main: React.FC = () => {
     {gray > 0 && <AbsoluteFill style={{opacity: 0.32 * gray, mixBlendMode: 'overlay', pointerEvents: 'none'}}>
       <svg width="1080" height="1920"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed={Math.floor(frame / 2)} stitchTiles="stitch" /><feColorMatrix type="saturate" values="0" /></filter><rect width="100%" height="100%" filter="url(#g)" /></svg>
     </AbsoluteFill>}
+    <AbsoluteFill>{live.map(i => <Shots key={'s' + i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 99} />)}</AbsoluteFill>
     <AbsoluteFill>{live.map(i => <Graph key={'g' + i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 99} />)}</AbsoluteFill>
     <AbsoluteFill>{live.map(i => <Icons key={'i' + i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 99} />)}</AbsoluteFill>
     {/* text sits between the background and the person */}

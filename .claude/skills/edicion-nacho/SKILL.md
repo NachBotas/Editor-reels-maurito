@@ -70,6 +70,8 @@ Animación (ya está en la plantilla):
 - Set de íconos: **Phosphor Icons** (phosphoricons.com), estilo *fill*, licencia MIT (gratis, uso comercial, sin crédito). En `scripts/iconos/`. Para sumar uno: bajar `https://raw.githubusercontent.com/phosphor-icons/core/main/assets/fill/<nombre>-fill.svg` y guardarlo como `scripts/iconos/<nombre>.svg`.
 - Mapa útil: trabajo → briefcase · plata → money · comisión → hand-coins · cifra por venta → gráfico de barras · empresa → buildings · afuera/dólares → globe-hemisphere-west + currency-dollar · producto → package · publicidad → megaphone · interesados → users · llamada → phone-call / video-camera · guion → file-text · pagar → credit-card · casa → house · viajar → airplane-tilt · años → calendar-check · experiencia → graduation-cap · negocio propio → storefront · computadora → laptop + wifi-high · clase gratis → play-circle · CTA → chat-circle-dots.
 
+- **Comprobantes / capturas** (`"img": ["c1.jpg", ...]` en la frase, opcional `"ict"`): cuando habla de resultados. Primero **tapar los datos sensibles** (nombres, CUIT/CUIL, CBU/CVU, cuentas, números de operación y códigos) con pixelado + desenfoque, y **recortar a la parte del monto** (logo, fecha, monto). Van en `public/comp/`; entran apilados uno debajo del otro, apenas girados, con pop + desenfoque, y el fondo se oscurece un poco. Los originales y los tapados quedan en `trabajo/` (nunca al repo).
+
 ## Paso 6 — Cámara
 - Zoom suave con curva (bezier 0.45, 0, 0.55, 1) a lo largo de cada toma, alternando dos encuadres para que cada corte se note: por defecto `[[1.0,1.05],[1.07,1.11]]`.
 - Si se ve la pierna o la piel de abajo: `"zoom": [[1.2,1.25],[1.27,1.32]]` (centro en y = 600). El zoom NO agranda los textos.
