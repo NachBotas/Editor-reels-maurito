@@ -21,7 +21,7 @@ Referencia de estilo: un reel de IG con título arriba y la llamada en una franj
 | Subtítulos | Inter Bold Italic 44, amarillo #F8ED04, borde negro 3,2, abajo de la franja (borde inferior − 38 px), de a 2–3 palabras, cortan en pausas > 0,35 s o puntuación |
 | Audio | solo la voz, `loudnorm=I=-14:TP=-1.5:LRA=11`, AAC 192k |
 | Video | libx264 crf 18 (bajar el peso si hay que subirlo a Drive por el conector: máx. ~7 MB) |
-| Duración | 30–60 s, un minuto como mucho (algo más si el contexto lo pide) |
+| Duración | lo que pida la idea completa: 45 s a ~2 min. Mejor un poco más largo que cortado antes del remate |
 
 Solo el **cuadro de Nacho**. Nunca las caras de prospectos o alumnos (sí se puede escuchar su voz cuando da contexto).
 
@@ -50,7 +50,8 @@ No sirve: consejos genéricos u obvios. Nacho rechazó "Hacé tus preguntas en o
 
 Reglas:
 - **Siempre con el contexto antes.** Que se entienda de qué se habla: la duda del alumno, la situación o la objeción, aunque sea una frase. Si hay una parte anterior que da contexto, se deja.
-- Que cierre con la idea completa (el remate), no a la mitad.
+- **Que cierre con el remate**, no a la mitad. Nacho marcó varios cortados antes de tiempo: "todas tus llamadas iguales" (faltaba la analogía de Messi), "sacar el deseo" (faltaba el 1 al 10 y "me falta esto, esto y esto"), "discovery" (faltaba *cómo* hacer que el lead esté de acuerdo), "la parte más difícil de la cualificación" (faltaba desarrollar: capas, película, orden, arquetipo). Antes de cerrar un clip, leer qué dice después y preguntarse: ¿el que mira se queda con el "¿y cómo lo hago?" sin responder?
+- "No tengas miedo de que sea un poquito más largo": si el desarrollo vale, se deja.
 - Si dos llamadas tocan lo mismo (pasa seguido: los "2 miedos", "todas tus llamadas tienen que ser iguales"), se queda la mejor versión.
 
 ### Títulos
@@ -62,6 +63,7 @@ Ejemplos aprobados o en la línea:
 - Las 2 cosas a las que *le tiene miedo* tu lead
 - Si pensás la pregunta, *no escuchás* al lead
 - ¿Te parece caro? *¿Comparado con qué?*
+- ¿Cómo sacar el deseo *fácil*?  (Nacho prefirió este a "La pregunta que uso para sacar el deseo")
 
 ---
 
