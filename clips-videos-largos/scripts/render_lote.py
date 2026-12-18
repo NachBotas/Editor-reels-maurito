@@ -1,4 +1,4 @@
-# Uso: render_lote.py carpeta [n1 n2 ...] -> renderiza carpeta/clips.json en ../clips/ (o en $SALIDA)
+# Uso: render_lote.py carpeta [n1 n2 ...] -> renderiza carpeta/clips.json en fathom/clips/
 # Cada clip: a, b, t (título), crop, w (archivo o lista de archivos de palabras), txt (texto corregido, opcional).
 # Con txt: se alinea con las palabras del audio (difflib) y el clip se recorta a la primera/última palabra del texto.
 import json, sys, subprocess, os, re, difflib
@@ -20,13 +20,13 @@ def alinear(W, txt):
             out[j]=(s, s+max(0.12,(e-s)/2))
     return [{'w':T[j],'s':round(out[j][0],2),'e':round(out[j][1],2)} for j in range(len(T))]
 
-GAP=0.32   # silencio que se corta (s)
+GAP=0.55   # silencio que se corta (s): más chico corta palabras
 def cortar(src,W,crop,out):
     """Cortes de ritmo: deja solo los tramos donde se dicen las palabras del texto corregido
     (saca silencios, muletillas y repeticiones) y alterna un zoom suave para tapar el salto."""
     segs=[]
     for w in W:
-        s,e=w['s']-0.07,w['e']+0.10
+        s,e=w['s']-0.15,w['e']+0.28   # margen generoso: whisper marca el final de la palabra antes de tiempo
         if segs and s-segs[-1][1]<GAP: segs[-1][1]=max(segs[-1][1],e)
         else: segs.append([s,e])
     segs=[x for x in segs if x[1]-x[0]>0.18]
@@ -40,7 +40,7 @@ def cortar(src,W,crop,out):
         cw,ch=int(fw/z)//2*2,int(fh/z)//2*2; x0=int(cx*(1-1/z)); y0=int(cy*(1-1/z))
         zf=f',crop={cw}:{ch}:{x0}:{y0},scale={fw}:{fh}:flags=lanczos' if z!=1.0 else ''
         fc.append(f'[0:v]trim={s-off:.3f}:{e-off:.3f},setpts=PTS-STARTPTS{zf},setsar=1[v{i}]')
-        fc.append(f'[0:a]atrim={s-off:.3f}:{e-off:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.012,afade=t=out:st={max(0,e-s-0.02):.3f}:d=0.02[a{i}]')
+        fc.append(f'[0:a]atrim={s-off:.3f}:{e-off:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.02,afade=t=out:st={max(0,e-s-0.04):.3f}:d=0.04[a{i}]')
         ins.append(f'[v{i}][a{i}]'); mp.append((s,e,t)); t+=e-s; since+=e-s
     fc.append(''.join(ins)+f'concat=n={len(segs)}:v=1:a=1[v][a]')
     a1=segs[-1][1]+1

@@ -104,7 +104,8 @@ Nacho: "hacelos dinámicos, hacé un poco de corte".
    Usa `scripts/clip_fathom.py render`.
 8. **Revisar** 3–4 fotogramas por clip (título, subtítulos, recorte, zoom) antes de mostrar.
 9. **Mostrar primero** a Nacho y después subir a la carpeta de Drive que él pase.
-   El conector de Drive sube hasta ~7 MB por archivo: si pesa más, preguntar si se baja el peso o lo sube él.
+   El conector de Drive sube hasta ~7 MB por archivo: `scripts/liviano.sh in.mp4 out.mp4` lo deja en ~6,7 MB a 2 pasadas
+   (Nacho aprobó subirlos así; a ojo no se nota la diferencia ni en un clip de 2 min). Nombre del archivo = título sin asteriscos.
 
 ---
 
@@ -114,6 +115,7 @@ Nacho: "hacelos dinámicos, hacé un poco de corte".
 - **faster-whisper + PyAV** puede romper (`metadata_errors`): por eso los scripts le pasan el audio por `ffmpeg` (f32le 16 kHz) como numpy.
 - Whisper escucha mal palabras de la jerga (closer, discovery, seña): siempre corregir en `txt`.
 - Si una palabra se dice pero no está en `txt`, se corta. Para dejarla, escribirla.
+- Cortes: margen de −0,15 s / +0,28 s por palabra y solo se cortan silencios > 0,55 s. Con márgenes más chicos se comía el final de las palabras (Nacho: "no dejás que termine el audio, no se entiende nada").
 
 ## 6. Herramientas
 
