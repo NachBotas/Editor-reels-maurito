@@ -59,6 +59,14 @@ def chars(w, i, j):
     n = max(len(w['t']), 1); cw = w['w'] / n
     return w['x'] + cw * i, w['x'] + cw * j
 
+def last_digits(seq, add, need=4):
+    for w in reversed(seq):
+        idx = [m.start() for m in re.finditer(r'[0-9]', w['t'])]
+        if not idx: continue
+        if len(idx) >= need:
+            x0, x1 = chars(w, idx[-need], idx[-1] + 1); add(x0, x1); return
+        x0, x1 = chars(w, idx[0], idx[-1] + 1); add(x0, x1); need -= len(idx)
+
 def is_amount(t): return bool(re.search(r'\d[.,]\d{3}', t)) or '$' in t or re.search(r'(USD|usd|CLP|ARS|PYG|DOP)', t)
 
 def rules(a, b, ws, prev, mode):
@@ -68,15 +76,15 @@ def rules(a, b, ws, prev, mode):
     f = ws[0]['t'].upper()
     if mode == 'light':
         if re.match(r'^(CUIT|CUIL|CU1T|CUlT|CBU|CVU|C8U|CUT|CVL|CUI)', f):
-            st = ws[0]['x'] + ws[0]['w'] + 3
-            if len(ws[0]['t']) > 11: st = ws[0]['x'] + ws[0]['w'] * 0.35
-            add(st, ws[-1]['x'] + ws[-1]['w']); act.append('label'); log.append('%d %s | %s' % (a, act, t)); return
+            last_digits(ws, add); act.append('label-ult4'); log.append('%d %s | %s' % (a, act, t)); return
         if re.match(r'^CA$', f) or re.match(r'^CA\s*(\$|USD)', t):
-            n = [w for w in ws if re.match(r'^N', w['t'])]
-            st = (n[0]['x'] + n[0]['w'] + 3) if n else ws[0]['x'] + (ws[-1]['x'] + ws[-1]['w'] - ws[0]['x']) * 0.33
-            add(st, ws[-1]['x'] + ws[-1]['w']); act.append('cuenta'); log.append('%d %s | %s' % (a, act, t)); return
+            last_digits(ws, add); act.append('cuenta-ult4'); log.append('%d %s | %s' % (a, act, t)); return
         if re.search(r'(operaci|identificaci|COELSA|comprobante)', prev, re.I) and not re.search(r'(operaci|identificaci|COELSA|Mago)', t, re.I):
-            add(ws[0]['x'], ws[-1]['x'] + ws[-1]['w']); act.append('valor'); log.append('%d %s | %s' % (a, act, t)); return
+            v = ws[-1]
+            if re.search('[A-Za-z]', v['t']) and len(v['t']) >= 8:
+                x0, x1 = chars(v, int(len(v['t']) * 0.45), len(v['t'])); add(x0, x1); act.append('valor-mitad')
+            else: last_digits(ws, add); act.append('valor-ult4')
+            log.append('%d %s | %s' % (a, act, t)); return
     low = [w['t'].lower() for w in ws]
     for k, w in enumerate(ws):
         if low[k].startswith('prestigio') or low[k] in ('electro',) or (low[k] == 'pago' and k + 1 < len(ws) and low[k + 1].startswith('virtual')):
@@ -85,6 +93,20 @@ def rules(a, b, ws, prev, mode):
             e = k
             while e + 1 < len(ws) and re.match(r'^(prospera|llc)', low[e + 1]): e += 1
             add(w['x'], ws[e]['x'] + ws[e]['w']); act.append('empresa')
+    for k, w in enumerate(ws):
+        pl = low[k - 1].strip('.,:') if k else ''
+        if low[k].startswith('ecom') or (low[k].startswith('e..') and pl.startswith('gonz')):
+            add(w['x'], w['x'] + w['w']); act.append('ecom')
+        vi = low[k].find('vexi')
+        if vi >= 0:
+            e = len(w['t'].rstrip('.,:;|'))
+            if e > vi + 4: x0, x1 = chars(w, vi + 3.65, e + 0.5); add(x0, x1); act.append('vexicom')
+        if low[k] == 'growing':
+            x0, x1 = chars(w, 4, len(w['t'])); e = x1
+            if k + 1 < len(ws) and low[k + 1].strip('.,') == 'ml': e = ws[k + 1]['x'] + ws[k + 1]['w']
+            add(x0, e); act.append('growing')
+        if low[k] == 'del' and pl == 'crecimiento' and k + 1 < len(ws) and low[k + 1].strip('.,') == 'ml':
+            add(w['x'], ws[k + 1]['x'] + ws[k + 1]['w']); act.append('growing')
     for k, w in enumerate(ws):
         tt = w['t']; tl = tt.lower().strip('.,:;()~@')
         if tl in KEEP: continue
@@ -100,11 +122,12 @@ def rules(a, b, ws, prev, mode):
             idx = [m.start() for m in re.finditer(r'\d', tt)][-4]; x0, x1 = chars(w, idx, len(tt)); add(x0, x1); act.append('tel-guion'); continue
         dg = re.sub(r'\D', '', tt)
         if len(dg) == 11 and dg[:2] in ('20', '23', '24', '27', '30', '33') and not tt.startswith('+') and not tt.startswith('0'):
-            add(w['x'], w['x'] + w['w']); act.append('cuit'); continue
+            last_digits([w], add); act.append('cuit-ult4'); continue
         if len(dg) >= 9 and (tt.startswith('+') or tt.startswith('0') or (mode == 'dark' and len(dg) >= 10)):
             # teléfono pegado: últimos 4 dígitos
             idx = [m.start() for m in re.finditer(r'\d', tt)][-4]; x0, x1 = chars(w, idx, len(tt)); add(x0, x1); act.append('tel'); continue
-        if len(dg) >= 7 and mode == 'light' and not re.search(r'[a-z]{3}', tt): add(w['x'] - 0.3 * (b - a), w['x'] + w['w'] + 0.6 * (b - a)); act.append('num'); continue
+        if re.search(r'\d{1,2}/\d{1,2}/\d{2,4}', tt) or re.search(r'\d{1,2}:\d{2}', tt): continue
+        if len(dg) >= 7 and mode == 'light' and not re.search(r'[a-z]{3}', tt): last_digits([w], add); act.append('num-ult4'); continue
         if re.fullmatch(r'\d{6}\.?', tt) and C.get('codes'): add(w['x'], w['x'] + w['w']); act.append('codigo'); continue
         if len(tt) >= 10 and re.fullmatch(r'[A-Za-z0-9\-_]+', tt) and len(dg) >= 2 and re.search('[A-Za-z]', tt) and (mode == 'light' or (re.search('[a-z]', tt) and re.search('[A-Z]', tt))):
             add(w['x'], w['x'] + w['w']); act.append('id'); continue
@@ -126,6 +149,14 @@ for mode, x0, x1 in [('dark', 120, min(Wd, 1050))] + [('light', r[0], r[1]) for 
         ws = ocr(a, b, xs, xe, mode)
         rules(a, b, ws, prev, mode); prev = ' '.join(w['t'] for w in ws)
 for bx in C.get('boxes', []): boxes.append(tuple(bx))
+import os as _os
+_g = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(src))), 'ocr', name + '.json')
+if _os.path.exists(_g):
+    for w in json.load(open(_g)):
+        tl = w['t'].lower(); vi = tl.find('vexi'); e = len(w['t'].rstrip('.,:;|'))
+        if vi >= 0 and e > vi + 4:
+            cw = w['w'] / max(len(w['t']), 1)
+            boxes.append((w['x'] + cw * (vi + 3.65), w['y'] - 2, w['x'] + cw * (e + 0.5), w['y'] + w['h'] + 2)); log.append('global vexicom %s' % w['t'])
 import os
 names = sorted(os.listdir(os.path.dirname(os.path.abspath(src))))
 COL = (168, 74, 70)
