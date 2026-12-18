@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # liviano.sh in.mp4 out.mp4 -> mismo video en 2 pasadas para que pese ~6,7 MB (límite del conector de Drive)
-in="$1"; out="$2"; T=6700000
+in=$(realpath "$1"); out=$(realpath -m "$2"); T=6700000
 d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$in")
 vb=$(python3 -c "print(int(($T*8/$d - 112000)/1000))")
 cd "$(dirname "$out")"
