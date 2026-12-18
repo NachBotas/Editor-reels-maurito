@@ -2,7 +2,10 @@
 # Cada clip: a, b, t (título), crop, w (archivo o lista de archivos de palabras), txt (texto corregido, opcional).
 # Con txt: se alinea con las palabras del audio (difflib) y el clip se recorta a la primera/última palabra del texto.
 import json, sys, subprocess, os, re, difflib
-def norm(x): return re.sub(r'[^\wáéíóúñü%]','',x.lower())
+import unicodedata
+def norm(x):  # sin tildes: whisper a veces escribe 'sabes' y el texto 'sabés'
+    x=''.join(ch for ch in unicodedata.normalize('NFD',x.lower()) if unicodedata.category(ch)!='Mn')
+    return re.sub(r'[^\w%]','',x)
 def alinear(W, txt):
     T=txt.split(); a=[norm(w['w']) for w in W]; b=[norm(t) for t in T]
     sm=difflib.SequenceMatcher(None,a,b,autojunk=False); out=[None]*len(T)
