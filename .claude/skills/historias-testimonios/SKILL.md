@@ -61,3 +61,6 @@ Son **fotos fijas** (se suben como imagen; Instagram las pasa a 15 s con música
 - **Emojis siempre de Apple** (PNG de Emojipedia), nunca los de Google/Noto.
 - Herramienta: `herramientas/componer_historias.py`.
 - **Antes de subir a cualquier lado (Drive, Instagram) preguntarle a Nacho dónde.**
+- **Mechar con fotos de Nacho (aprobado):** cada 5-6 historias de fondo CLOSERS CLUB, una con foto suya de fondo (avión, viaje, ciudad de noche…), un poco oscurecida, mismo texto corto arriba y la tarjeta grande desde arriba (y≈300). Un testimonio por imagen. Herramienta: `herramientas/componer_historias_foto.py`.
+- **Cada captura se usa una sola vez** en todo el destacado; descartar capturas repetidas (la misma venta mandada dos veces) y las que no son testimonios (SMS, códigos).
+- Revisar siempre a ojo que no quede un apellido a la vista antes de entregar.
