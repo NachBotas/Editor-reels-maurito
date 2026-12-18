@@ -73,7 +73,21 @@ Nacho: "hacelos dinámicos, hacé un poco de corte".
 - Se sacan silencios (> 0,32 s), muletillas, repeticiones, arranques en falso y los "sí, sí" del otro.
 - Se hace solo: el clip conserva **únicamente lo que está en el texto corregido** (`txt`). Lo que no escribís, se corta.
 - Zoom suave alternado 1,0 ↔ 1,08 en los cortes (como mucho cada ~3 s), centrado en el cuadro de Nacho, para tapar el salto.
-- Un clip de 59 s queda en ~52 s.
+- **Los cortes se miden en el audio real, no en la transcripción** (`ritmo()` en `render_lote.py`, por defecto; `RITMO=0` vuelve al método viejo):
+  cada palabra se estira hasta donde termina la voz de verdad, se deja 0,08 s antes y 0,12 s después,
+  y también se acortan los silencios largos que la transcripción esconde adentro de una palabra "estirada".
+  Nacho pidió más dinamismo pero **sin cortarlo mientras habla**: "estate muy atento a eso, no cortes mientras hablo".
+  Ej.: "Las 3 garantías" pasó de 82 s (20 s de pausas) a ~69 s (menos de 4 s de pausas).
+- **Verificar siempre:** volver a transcribir el clip terminado (`MOD=medium transcribir_fw.py clip.mp4 chk.json`) y compararlo
+  con `txt`: si aparece algo que se sacó o falta el final de una frase, hay un corte mal.
+
+### Arranque con el pico de interés
+Nacho: "identificar el pico de interés de los videos y arrancar por esa parte sin perder el contexto".
+- Si la frase más picante está en el medio, se arma el clip en 2 partes: `A5a` = esa frase sola (va primero) y `A5b` = el resto
+  **sin** esa frase (así no se repite). Se renderizan por separado y se unen.
+- Para un adelanto ("teaser") en **blanco y negro** (15 fps + grano): `BN=1 render_lote.py carpeta A3a`.
+  Ej.: "No desactives una bomba que no existe" arranca en B/N con "no quieras desactivar una bomba que todavía no está…" y sigue con el contexto.
+- Recortar ejemplos largos que no suman (Nacho: "ajustarlo un poquito porque no aporta tanto valor").
 
 ---
 
@@ -117,7 +131,8 @@ Nacho: "hacelos dinámicos, hacé un poco de corte".
 - **faster-whisper + PyAV** puede romper (`metadata_errors`): por eso los scripts le pasan el audio por `ffmpeg` (f32le 16 kHz) como numpy.
 - Whisper escucha mal palabras de la jerga (closer, discovery, seña): siempre corregir en `txt`.
 - Si una palabra se dice pero no está en `txt`, se corta. Para dejarla, escribirla.
-- Cortes: margen de −0,15 s / +0,28 s por palabra y solo se cortan silencios > 0,55 s. Con márgenes más chicos se comía el final de las palabras (Nacho: "no dejás que termine el audio, no se entiende nada").
+- Cortes viejos (margen −0,15/+0,28 s sobre los tiempos de whisper) dejaban pausas largas o se comían finales: ahora se mide el audio (ver sección 3).
+- Si whisper oye más palabras que las del texto en un tramo (porque se sacó algo), la alineación empareja por parecido palabra a palabra; antes repartía el tiempo y lo sacado volvía a aparecer.
 
 ## 6. Herramientas
 

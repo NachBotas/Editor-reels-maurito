@@ -12,6 +12,24 @@ def alinear(W, txt):
     for tag,i1,i2,j1,j2 in sm.get_opcodes():
         if tag=='equal' or (tag=='replace' and i2-i1==j2-j1):
             for k in range(j2-j1): out[j1+k]=(W[i1+k]['s'],W[i1+k]['e'])
+        elif tag=='replace' and i2-i1>j2-j1:
+            # más palabras oídas que escritas (se sacó algo en el medio): emparejar cada palabra
+            # escrita con la oída más parecida, en orden; si ninguna se parece, queda sin tiempo
+            A_=a[i1:i2]; B_=b[j1:j2]; m,n=len(A_),len(B_)
+            sim=[[difflib.SequenceMatcher(None,B_[y],A_[x]).ratio() for x in range(m)] for y in range(n)]
+            D=[[0.0]*(m+1) for _ in range(n+1)]; P=[[0]*(m+1) for _ in range(n+1)]
+            for y in range(1,n+1):
+                for x in range(0,m+1):
+                    D[y][x]=-1e9
+                    if x>=y:
+                        o1=D[y][x-1] if x-1>=y else -1e9          # saltear palabra oída
+                        o2=D[y-1][x-1]+sim[y-1][x-1]               # emparejar
+                        D[y][x],P[y][x]=(o2,1) if o2>=o1 else (o1,0)
+            x=m
+            for y in range(n,0,-1):
+                while P[y][x]==0: x-=1
+                if sim[y-1][x-1]>=0.5: out[j1+y-1]=(W[i1+x-1]['s'],W[i1+x-1]['e'])
+                x-=1
         elif tag=='replace':
             s0,e0=W[i1]['s'],W[i2-1]['e']; n=j2-j1
             for k in range(n): out[j1+k]=(s0+(e0-s0)*k/n, s0+(e0-s0)*(k+1)/n)
@@ -20,15 +38,74 @@ def alinear(W, txt):
         if out[j] is None:
             p=next((out[k] for k in range(j-1,-1,-1) if out[k]),None); q=next((out[k] for k in range(j+1,len(T)) if out[k]),None)
             s=p[1] if p else (q[0]-0.3 if q else 0); e=q[0] if q else s+0.3
-            out[j]=(s, s+max(0.12,(e-s)/2))
+            out[j]=(s, s+min(0.45,max(0.12,(e-s)/2)))  # palabra no reconocida: no estirarla sobre lo que se sacó
     return [{'w':T[j],'s':round(out[j][0],2),'e':round(out[j][1],2)} for j in range(len(T))]
 
-GAP=0.55   # silencio que se corta (s): más chico corta palabras
-def cortar(src,W,crop,out):
-    """Cortes de ritmo: deja solo los tramos donde se dicen las palabras del texto corregido
-    (saca silencios, muletillas y repeticiones) y alterna un zoom suave para tapar el salto."""
+import numpy as np
+def voz(src,a,b):
+    """Energía real del audio cada 10 ms (dB) entre a y b del original."""
+    r=subprocess.run(['ffmpeg','-v','error','-ss',f'{a:.3f}','-to',f'{b:.3f}','-i',src,'-vn','-ac','1','-ar','16000','-f','f32le','-'],capture_output=True)
+    x=np.frombuffer(r.stdout,dtype=np.float32); n=len(x)//160
+    db=20*np.log10(np.sqrt((x[:n*160].reshape(n,160)**2).mean(1))+1e-9)
+    return db
+def ritmo(src,W,Wc):
+    """Tramos ajustados al audio real: empiezan y terminan donde hay voz de verdad,
+    nunca adentro de una palabra, y las pausas entre frases quedan cortas."""
+    A=W[0]['s']-1.0; B=W[-1]['e']+1.5
+    db=voz(src,A,B); fr=lambda t:min(len(db)-1,max(0,int((t-A)*100)))
+    piso=np.percentile(db,15); thr=max(piso+12,np.percentile(db,60)-22)
+    on=db>thr
+    # tapar huecos de menos de 90 ms (consonantes, respiraciones cortas dentro de la palabra)
+    i=0
+    while i<len(on):
+        if not on[i]:
+            j=i
+            while j<len(on) and not on[j]: j+=1
+            if 0<i and j<len(on) and j-i<9: on[i:j]=True
+            i=j
+        else: i+=1
+    tod=sorted(Wc,key=lambda w:w['s'])
+    def sig(t):  # inicio de la próxima palabra dicha (aunque no esté en el texto)
+        return min([w['s'] for w in tod if w['s']>t+0.05]+[B])
+    def ant(t):
+        return max([w['e'] for w in tod if w['e']<t-0.05]+[A])
     segs=[]
     for w in W:
+        s,e=w['s'],w['e']
+        k=fr(e)                      # estirar el final hasta que termine la voz real
+        lim=fr(min(sig(w['s'])-0.02,e+0.9))
+        while k<lim and on[k]: k+=1
+        e=max(e,A+k/100)
+        k=fr(s)                      # y el inicio hasta donde arranca la voz
+        lim=fr(max(ant(w['e'])+0.02,s-0.5))
+        while k>lim and on[k-1]: k-=1
+        s=min(s,A+k/100)
+        s-=0.08; e+=0.12             # aire chico para que no suene cortado
+        if segs and s-segs[-1][1]<0.25: segs[-1][1]=max(segs[-1][1],e)
+        else: segs.append([s,e])
+    for i in range(1,len(segs)):
+        if segs[i][0]<segs[i-1][1]: segs[i][0]=segs[i-1][1]
+    # silencios largos DENTRO de un tramo (la transcripción a veces estira una palabra sobre la pausa)
+    out=[]
+    for s,e in segs:
+        a=fr(s); b=fr(e); k=a; cur=s
+        while k<b:
+            if not on[k]:
+                j=k
+                while j<b and not on[j]: j+=1
+                if j-k>=35 and k>a and j<b:          # pausa de 0,35 s o más con voz a los dos lados
+                    out.append([cur,A+k/100+0.12]); cur=A+j/100-0.08
+                k=j
+            else: k+=1
+        out.append([cur,e])
+    return [x for x in out if x[1]-x[0]>0.15]
+
+GAP=0.55   # silencio que se corta (s): más chico corta palabras
+def cortar(src,W,crop,out,Wc=None):
+    """Cortes de ritmo: deja solo los tramos donde se dicen las palabras del texto corregido
+    (saca silencios, muletillas y repeticiones) y alterna un zoom suave para tapar el salto."""
+    segs=ritmo(src,W,Wc) if Wc else []
+    for w in ([] if Wc else W):
         s,e=w['s']-0.15,w['e']+0.28   # margen generoso: whisper marca el final de la palabra antes de tiempo
         if segs and s-segs[-1][1]<GAP: segs[-1][1]=max(segs[-1][1],e)
         else: segs.append([s,e])
@@ -76,7 +153,7 @@ for c in C:
         W=alinear(Wc,c['txt']); a=max(a-1.5,W[0]['s']-0.15); b=min(b+1.5,W[-1]['e']+0.45)
     src=os.path.join(d,'call.mp4')
     if c.get('txt') and not c.get('sin_cortes'):
-        src,W,a,b=cortar(src,W,c['crop'],os.path.join(d,'cut_%s.mp4'%c['n']))
+        src,W,a,b=cortar(src,W,c['crop'],os.path.join(d,'cut_%s.mp4'%c['n']),Wc if os.environ.get('RITMO','1')=='1' else None)
     wf=os.path.join(d,'w_final_%s.json'%c['n']); json.dump(W,open(wf,'w'),ensure_ascii=False)
     out=os.path.join(SALIDA,'%s_%s.mp4'%(os.path.basename(os.path.abspath(d)),c['n']))
     subprocess.run(['python3',os.path.join(AQUI,'clip_fathom.py'),'render',src,wf,str(round(a,2)),str(round(b,2)),c['t'],c['crop'],out],check=True)

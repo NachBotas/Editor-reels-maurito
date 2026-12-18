@@ -8,7 +8,7 @@ Paso 2 — render:
 Medidas copiadas de la referencia (1080x1920): título en y≈550-593, blanco + clave amarilla #F8ED04;
 video en franja y=622-1297; subtítulos amarillos itálica con borde negro centrados en y≈1260; voz a -14 LUFS.
 """
-import sys, json, subprocess, tempfile, os, re
+import os, sys, json, subprocess, tempfile, re
 
 def ts(t):
     h=int(t//3600); m=int(t%3600//60); s=t%60; return f"{h}:{m:02d}:{s:05.2f}"
@@ -75,6 +75,7 @@ Dialogue: 0,{ts(0)},{ts(b-a)},T,,0,0,0,,{{\\pos(540,{TY})}}{tit}
         ass+=f"Dialogue: 0,{ts(max(0,s))},{ts(e)},S,,0,0,0,,{{\\pos(540,{SUBY})}}{txt}\n"
     af=tempfile.mktemp(suffix='.ass'); open(af,'w').write(ass)
     vf=(f"crop={w}:{h}:{x}:{y},scale=1080:{BH}:flags=lanczos,curves=all='0/0 0.06/0.04 0.25/0.22 0.5/0.51 0.75/0.79 0.94/0.95 1/0.98',colorbalance=rs=-0.02:bs=0.025:rm=0.035:gm=0.005:bm=-0.035:rh=0.02:bh=-0.02,eq=saturation=1.16,"
+        +("hue=s=0,eq=contrast=1.12,noise=alls=9:allf=t,fps=15," if os.environ.get('BN')=='1' else '')+
         f"unsharp=5:5:0.5,pad=1080:1920:0:622:black,ass={af},format=yuv420p")
     subprocess.run(['ffmpeg','-v','error','-y','-ss',str(a),'-to',str(b),'-i',src,'-vf',vf,
         '-af','loudnorm=I=-14:TP=-1.5:LRA=11','-r','30','-c:v','libx264','-crf','18','-preset','medium',
