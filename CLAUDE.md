@@ -30,3 +30,6 @@ Estilo preferido para reels de público adulto: **vector plano editorial**, ver 
 - El timing de sonidos se aprende de los reels de referencia que manda Nacho: analizarlos antes de editar.
 - Color: corrección natural (no dramática). Receta en `estilos-color/`.
 - Sonidos: el pack propio de Nacho (Drive), no los del kit de Viegas. **Pocos**: unos 4-5 cada 10 s, solo en los momentos clave (golpe de zoom, revelación, dato importante). Nada de un efecto por cada palabra o cada corte.
+
+## Clips de videos largos (llamadas de Fathom, clases)
+Guía completa en `clips-videos-largos/GUIA.md` (formato, qué momentos sirven, cortes dinámicos, color, paso a paso y scripts). Seguirla punto por punto. Los videos y transcripciones de las llamadas son privados: fuera del repo.

@@ -1,0 +1,141 @@
+# Clips de videos largos (llamadas de Fathom, clases, consultorías)
+
+Sacar de una grabación larga (llamada de Meet grabada con Fathom, roleplay, clase grupal) clips
+cortos donde Nacho **aporta valor**, con el formato de la referencia que aprobó.
+No confundir con el "formato clip" que Nacho va a enseñar más adelante: esto es **clips de videos largos**.
+
+Todo lo de clientes (videos de las llamadas, transcripciones, `clips.json` con el texto) es privado:
+va en `trabajo/` o en la carpeta temporal, **nunca al repo**.
+
+---
+
+## 1. Formato (aprobado)
+
+Referencia de estilo: un reel de IG con título arriba y la llamada en una franja (ver la sección 8).
+
+| Elemento | Valor |
+|---|---|
+| Lienzo | 1080×1920, fondo negro |
+| Franja de video | arranca en y=622, ancho 1080, alto = 1080·h/w del recorte (máx. 675) |
+| Título | fijo todo el clip, Inter SemiBold 58 px, centrado en y=571, blanco + **palabra clave amarilla** (`*así*` en el título). Si no entra en 990 px baja a 50 px, y si igual no entra va en 2 líneas (y=537) |
+| Subtítulos | Inter Bold Italic 44, amarillo #F8ED04, borde negro 3,2, abajo de la franja (borde inferior − 38 px), de a 2–3 palabras, cortan en pausas > 0,35 s o puntuación |
+| Audio | solo la voz, `loudnorm=I=-14:TP=-1.5:LRA=11`, AAC 192k |
+| Video | libx264 crf 18 (bajar el peso si hay que subirlo a Drive por el conector: máx. ~7 MB) |
+| Duración | 30–60 s, un minuto como mucho (algo más si el contexto lo pide) |
+
+Solo el **cuadro de Nacho**. Nunca las caras de prospectos o alumnos (sí se puede escuchar su voz cuando da contexto).
+
+### Color (suave, natural)
+```
+curves=all='0/0 0.06/0.04 0.25/0.22 0.5/0.51 0.75/0.79 0.94/0.95 1/0.98',
+colorbalance=rs=-0.02:bs=0.025:rm=0.035:gm=0.005:bm=-0.035:rh=0.02:bh=-0.02,
+eq=saturation=1.16
+```
+y después `unsharp=5:5:0.5` leve. Piel un poco más cálida, un toque de contraste y color. Nada dramático.
+
+### Calidad
+**Nada de reescalado con IA** (Real-ESRGAN y parecidos): Nacho lo probó y "queda horrible, como una pincelada".
+Solo `scale` con lanczos + unsharp leve. Si el cuadro es chico (pantalla compartida), se acepta así.
+
+---
+
+## 2. Qué momentos sirven (lo más importante)
+
+Un clip vale si cumple **al menos una**:
+- **Rompe una creencia** ("vender online no funciona", "si no tiene plata no compra").
+- **Marca una mala práctica** ("nunca cortes el discovery por anticiparte a las objeciones").
+- **Da un insight o una herramienta concreta**: una pregunta, una respuesta a una objeción, una analogía que se entiende sola.
+
+No sirve: consejos genéricos u obvios. Nacho rechazó "Hacé tus preguntas en orden cronológico" ("no siento que aporte mucho").
+
+Reglas:
+- **Siempre con el contexto antes.** Que se entienda de qué se habla: la duda del alumno, la situación o la objeción, aunque sea una frase. Si hay una parte anterior que da contexto, se deja.
+- Que cierre con la idea completa (el remate), no a la mitad.
+- Si dos llamadas tocan lo mismo (pasa seguido: los "2 miedos", "todas tus llamadas tienen que ser iguales"), se queda la mejor versión.
+
+### Títulos
+Arriba, cortos, en rioplatense, con curiosidad o el insight directo. La palabra clave va entre asteriscos (sale en amarillo).
+Ejemplos aprobados o en la línea:
+- Nunca cortes el discovery por anticiparte *objeciones*
+- La pregunta que hago *en objeciones*
+- Así desarmo el "vender online *no funciona*"
+- Las 2 cosas a las que *le tiene miedo* tu lead
+- Si pensás la pregunta, *no escuchás* al lead
+- ¿Te parece caro? *¿Comparado con qué?*
+
+---
+
+## 3. Ritmo: cortes dinámicos
+
+Nacho: "hacelos dinámicos, hacé un poco de corte".
+- Se sacan silencios (> 0,32 s), muletillas, repeticiones, arranques en falso y los "sí, sí" del otro.
+- Se hace solo: el clip conserva **únicamente lo que está en el texto corregido** (`txt`). Lo que no escribís, se corta.
+- Zoom suave alternado 1,0 ↔ 1,08 en los cortes (como mucho cada ~3 s), centrado en el cuadro de Nacho, para tapar el salto.
+- Un clip de 59 s queda en ~52 s.
+
+---
+
+## 4. Paso a paso
+
+1. **Links.** Nacho pasa links de Fathom.
+   - `fathom.video/share/...` se baja con `yt-dlp` (tiene extractor de Fathom).
+   - `fathom.video/calls/...` pide login: no se puede bajar. Hay que pedirle el link de **Compartir (Share)**.
+   - Los links de compartir no siempre son la llamada que uno cree: resolver cada uno con el conector de Fathom (`get_recording_by_url`) y anotar carpeta → llamada.
+2. **Bajar** en orden, uno por vez: `scripts/bajar_cola.sh <carpeta-trabajo>` lee `cola.txt` ("nombre link") y deja `<nombre>/call.mp4`. Pesan 100–600 MB, así que van fuera del repo.
+3. **Elegir momentos** con la transcripción de Fathom (`get_meeting_transcript`). Con muchas llamadas se reparte entre subagentes (prompt en la sección 7) y cada uno devuelve JSON:
+   `{ini, fin, inicio_texto, fin_texto, titulo, de_que_va}` por clip, ~8 por llamada de 1 hora.
+4. **Tiempos exactos por palabra.** Los tiempos de Fathom vienen en bloques y corridos unos segundos (+2 a +6 s).
+   `MOD=medium scripts/ventanas_fw.py call.mp4 a-b a-b ...` (faster-whisper; ventana = inicio − 20 s a fin + 12 s) → `w_<a>_medium.json`.
+   "small" sirve para ubicar, pero para subtítulos va "medium" (unos 2–3 min por ventana en 4 núcleos).
+5. **Recorte del cuadro de Nacho.** Sacar un fotograma y medir los bordes. Grabaciones de Meet a 1280×720:
+   - pantalla compartida, cuadro chico arriba a la derecha: `952,110,284,148`;
+   - grilla, cuadro grande: medirlo (ej. `24,232,630,308` o `22,206,618,330`).
+   Dejar afuera el borde, el nombre y el ícono de micrófono.
+6. **`clips.json`** en la carpeta de la llamada. Por clip:
+   - `n`, `a`, `b` (segundos aprox.);
+   - `t` (título con `*clave*`);
+   - `crop`;
+   - `w` (archivo de palabras, o lista);
+   - `txt`: el texto **corregido a mano**, en rioplatense, con lo que se dice y sin muletillas. Se alinea solo con el audio (difflib) y el clip se recorta a la primera y última palabra.
+   - Opcional: `sin_cortes: true` para no cortar.
+7. **Render:** `scripts/render_lote.py <carpeta> [n ...]` (salida en `../clips/` o en `$SALIDA`).
+   Usa `scripts/clip_fathom.py render`.
+8. **Revisar** 3–4 fotogramas por clip (título, subtítulos, recorte, zoom) antes de mostrar.
+9. **Mostrar primero** a Nacho y después subir a la carpeta de Drive que él pase.
+   El conector de Drive sube hasta ~7 MB por archivo: si pesa más, preguntar si se baja el peso o lo sube él.
+
+---
+
+## 5. Problemas conocidos
+
+- **Whisper de transformers** con tiempos por palabra alucina ("que... que...") y usa 11 GB de RAM: no usarlo. Va faster-whisper.
+- **faster-whisper + PyAV** puede romper (`metadata_errors`): por eso los scripts le pasan el audio por `ffmpeg` (f32le 16 kHz) como numpy.
+- Whisper escucha mal palabras de la jerga (closer, discovery, seña): siempre corregir en `txt`.
+- Si una palabra se dice pero no está en `txt`, se corta. Para dejarla, escribirla.
+
+## 6. Herramientas
+
+`scripts/`:
+- `clip_fathom.py`: render de un clip (formato completo);
+- `render_lote.py`: lote, alineación, cortes y zoom;
+- `ventanas_fw.py`: tiempos por palabra;
+- `transcribir_fw.py`: transcripción entera;
+- `bajar_cola.sh`: cola de descargas.
+
+Instalación: `bash instalar.sh` (agrega Inter y `.venv-fw` con faster-whisper).
+`render_lote.py` llama a `python3` del sistema y `ventanas_fw.py` corre con `.venv-fw/bin/python -I`.
+
+## 7. Prompt para el subagente que elige momentos
+
+> Leé la transcripción de Fathom de estas llamadas (recording_id …). Nacho es el que enseña ventas/closing.
+> Elegí hasta 8 momentos por llamada donde Nacho aporta valor: rompe una creencia, marca una mala práctica o da una
+> herramienta concreta (pregunta, respuesta a objeción, analogía). Cada uno de 30–60 s, con el contexto previo incluido
+> (la duda o situación que lo dispara) y con el remate completo. Nada genérico.
+> Devolvé JSON: `{"<carpeta>": [{"ini":"MM:SS","fin":"MM:SS","inicio_texto":"…","fin_texto":"…","titulo":"… *clave* …","de_que_va":"…"}]}`.
+> Títulos cortos, en rioplatense, con curiosidad o el insight directo.
+
+## 8. Referencia de estilo
+
+Reel de referencia: https://www.instagram.com/p/Dg7yQw9TmXt/
+Medidas tomadas de esa referencia: título blanco con palabra clave amarilla arriba de la franja,
+subtítulos chicos amarillos en itálica con borde negro, video en el centro, sin música.

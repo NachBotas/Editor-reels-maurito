@@ -6,3 +6,4 @@ plantilla-reel/public/sfx/
 *.pyc
 __pycache__/
 trabajo/
+.venv-fw/

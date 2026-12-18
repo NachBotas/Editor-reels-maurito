@@ -1,4 +1,4 @@
-# Uso: render_lote.py carpeta [n1 n2 ...] -> renderiza carpeta/clips.json en fathom/clips/
+# Uso: render_lote.py carpeta [n1 n2 ...] -> renderiza carpeta/clips.json en ../clips/ (o en $SALIDA)
 # Cada clip: a, b, t (título), crop, w (archivo o lista de archivos de palabras), txt (texto corregido, opcional).
 # Con txt: se alinea con las palabras del audio (difflib) y el clip se recorta a la primera/última palabra del texto.
 import json, sys, subprocess, os, re, difflib
@@ -55,7 +55,9 @@ def cortar(src,W,crop,out):
 
 d=sys.argv[1]; solo=sys.argv[2:]
 C=json.load(open(os.path.join(d,'clips.json')))
-os.makedirs('/tmp/claude-0/s/180478218794/scratchpad/fathom/clips',exist_ok=True)
+AQUI=os.path.dirname(os.path.abspath(__file__))
+SALIDA=os.environ.get('SALIDA',os.path.join(os.path.dirname(os.path.abspath(d)),'clips'))
+os.makedirs(SALIDA,exist_ok=True)
 for c in C:
     if solo and c['n'] not in solo: continue
     fs=c['w'] if isinstance(c['w'],list) else [c['w']]
@@ -73,6 +75,6 @@ for c in C:
     if c.get('txt') and not c.get('sin_cortes'):
         src,W,a,b=cortar(src,W,c['crop'],os.path.join(d,'cut_%s.mp4'%c['n']))
     wf=os.path.join(d,'w_final_%s.json'%c['n']); json.dump(W,open(wf,'w'),ensure_ascii=False)
-    out='/tmp/claude-0/s/180478218794/scratchpad/fathom/clips/%s_%s.mp4'%(os.path.basename(d),c['n'])
-    subprocess.run(['python3','/home/user/editor-reels-maurito/herramientas/clip_fathom.py','render',src,wf,str(round(a,2)),str(round(b,2)),c['t'],c['crop'],out],check=True)
+    out=os.path.join(SALIDA,'%s_%s.mp4'%(os.path.basename(os.path.abspath(d)),c['n']))
+    subprocess.run(['python3',os.path.join(AQUI,'clip_fathom.py'),'render',src,wf,str(round(a,2)),str(round(b,2)),c['t'],c['crop'],out],check=True)
     print('ok',c['n'],round(b-a,1),'s',flush=True)
