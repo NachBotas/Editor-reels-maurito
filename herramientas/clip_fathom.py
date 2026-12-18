@@ -37,7 +37,23 @@ def render(src, wjson, a, b, titulo, crop, out):
         pausa = i+1<len(W) and W[i+1]['s']-p['e']>0.35
         if len(g)>=3 or (len(g)>=2 and (pausa or re.search(r'[.,?!]$',p['w']))) or i==len(W)-1:
             grupos.append(g); g=[]
+    # título: una línea a 58 px; si no entra, achica hasta 50 y si igual no entra, dos líneas
+    from PIL import ImageFont
+    plano=titulo.replace('*','')
+    def ancho(t,sz): return ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-SemiBold.otf',sz).getlength(t)
+    TS=58
+    while TS>50 and ancho(plano,TS)>990: TS-=2
+    if ancho(plano,TS)>990:
+        TS=58; pal=titulo.split(' '); best=None
+        for k in range(1,len(pal)):
+            l1=' '.join(pal[:k]).replace('*',''); l2=' '.join(pal[k:]).replace('*','')
+            m=max(ancho(l1,TS),ancho(l2,TS))
+            if best is None or m<best[0]: best=(m,k)
+        titulo=' '.join(pal[:best[1]])+'\\N'+' '.join(pal[best[1]:])
+        TY=571-34
+    else: TY=571
     tit=re.sub(r'\*(.+?)\*', r'{\\c&H0004EDF8&}\1{\\c&H00FFFFFF&}', titulo)
+    tit=f'{{\\fs{TS}}}'+tit
     ass=f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
@@ -50,7 +66,7 @@ Style: S,Inter,44,&H0004EDF8,&H0004EDF8,&H00000000,&H00000000,1,1,0,0,100,100,0,
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,{ts(0)},{ts(b-a)},T,,0,0,0,,{{\\pos(540,571)}}{tit}
+Dialogue: 0,{ts(0)},{ts(b-a)},T,,0,0,0,,{{\\pos(540,{TY})}}{tit}
 """
     for i,g in enumerate(grupos):
         s=g[0]['s']-a; e=(grupos[i+1][0]['s']-a) if i+1<len(grupos) else b-a
