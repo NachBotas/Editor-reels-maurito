@@ -106,6 +106,8 @@ Nacho: "hacelos dinámicos, hacé un poco de corte".
 9. **Mostrar primero** a Nacho y después subir a la carpeta de Drive que él pase.
    El conector de Drive sube hasta ~7 MB por archivo: `scripts/liviano.sh in.mp4 out.mp4` lo deja en ~6,7 MB a 2 pasadas
    (Nacho aprobó subirlos así; a ojo no se nota la diferencia ni en un clip de 2 min). Nombre del archivo = título sin asteriscos.
+   Por tandas: `scripts/prep_drive.sh driveN carpeta1 carpeta2` (desde la carpeta de trabajo) hace todas las versiones livianas y deja `driveN/hashes.txt` para subir.
+   Antes de avisar que está todo, comparar cada `lista.txt` contra lo subido: así se detectó que se salteaba el último clip de cada tanda.
 
 ---
 
