@@ -79,10 +79,18 @@ def ritmo(src,W,Wc):
         lim=fr(min(nx-0.02,e+0.9))
         while k<lim and on[k]: k+=1
         e=max(e,A+k/100)
+        if iw==len(W)-1:             # la última palabra: esperar a que la voz se apague del todo (colas suaves)
+            k=fr(e); lim=fr(min(nx-0.02,e+0.5))
+            while k<lim and db[k]>piso+6: k+=1
+            e=max(e,A+k/100)
         k=fr(s)                      # y el inicio hasta donde arranca la voz
         lim=fr(max(pv+0.02,s-0.5))
         while k>lim and on[k-1]: k-=1
         s=min(s,A+k/100)
+        if iw==0:                    # la primera: arrancar donde empieza de verdad la voz
+            k=fr(s); lim=fr(max(pv+0.02,s-0.3))
+            while k>lim and db[k-1]>piso+6: k-=1
+            s=min(s,A+k/100)
         # aire chico, pero nunca metiéndose en la palabra de al lado (cuando se habla de corrido)
         s2=max(s-0.08,min(s,pv+0.01)); e2=min(e+0.12,max(e,nx-0.01))
         rs=(max(pv+0.01,s2-0.1),w['s']); re_=(max(w['e'],e-0.03),max(e2,nx-0.01) if nx-e2<0.15 else e2+0.1)
