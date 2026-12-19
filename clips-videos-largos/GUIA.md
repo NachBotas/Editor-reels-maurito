@@ -81,6 +81,11 @@ Nacho: "hacelos dinámicos, hacé un poco de corte".
 - **Verificar siempre:** volver a transcribir el clip terminado (`MOD=medium transcribir_fw.py clip.mp4 chk.json`) y compararlo
   con `txt`: si aparece algo que se sacó o falta el final de una frase, hay un corte mal.
 
+### Velocidad 1,1×
+Nacho: "metamos un 1.1 de velocidad a todos los videos… siempre asegúrate que se entiendan todas las palabras".
+- `render_lote.py` ya lo aplica solo (`VEL=1.1` por defecto, con `setpts` + `atempo`, sin cambiar el tono). `VEL=1.0` lo deja normal.
+- La primera y la última palabra esperan a que la voz arranque y se apague del todo (no se come la primera sílaba ni la cola de la última).
+
 ### Arranque con el pico de interés
 Nacho: "identificar el pico de interés de los videos y arrancar por esa parte sin perder el contexto".
 - Si la frase más picante está en el medio, se arma el clip en 2 partes: `A5a` = esa frase sola (va primero) y `A5b` = el resto
@@ -122,6 +127,15 @@ Nacho: "identificar el pico de interés de los videos y arrancar por esa parte s
    (Nacho aprobó subirlos así; a ojo no se nota la diferencia ni en un clip de 2 min). Nombre del archivo = título sin asteriscos.
    Por tandas: `scripts/prep_drive.sh driveN carpeta1 carpeta2` (desde la carpeta de trabajo) hace todas las versiones livianas y deja `driveN/hashes.txt` para subir.
    Antes de avisar que está todo, comparar cada `lista.txt` contra lo subido: así se detectó que se salteaba el último clip de cada tanda.
+10. **Control final de cada clip antes de subir** (Nacho: "no cortes mientras hablo"):
+   - `TRANSCRIBIR=1 scripts/revisar_bordes.py clips/*.mp4`: mide el nivel al principio y al final y transcribe los primeros y últimos 3 s.
+     Que arranque con la voz fuerte no es error si la frase empieza entera; lo que no puede pasar es media palabra ("…ioné un poquito").
+   - Si termina a mitad de idea: `scripts/colas.py <carpeta> <n>` muestra qué se dice antes y después en la llamada.
+     Subir `b` y sumar al `txt` el resto de la frase hasta una pausa real (si cae fuera de la ventana, transcribir ese tramo y unirlo al archivo de palabras).
+   - Volver a transcribir el clip entero y compararlo con `txt`.
+11. **Nombres en Drive numerados**: `01 - Título.mp4`, `02 - …`, en orden; los nuevos siguen la numeración (Nacho: "ponerlos por números, así me guío").
+   Para reemplazar un clip corregido: subir el nuevo con el mismo número y mandar el viejo a la papelera (`trash_file`), nunca dejar dos con el mismo número.
+12. **Lo que Nacho borra de Drive no se vuelve a subir** ni se rehace: antes de cada tanda, listar la carpeta y anotar lo que falta como borrado.
 
 ---
 
@@ -144,7 +158,9 @@ Nacho: "identificar el pico de interés de los videos y arrancar por esa parte s
 - `render_lote.py`: lote, alineación, cortes y zoom;
 - `ventanas_fw.py`: tiempos por palabra;
 - `transcribir_fw.py`: transcripción entera;
-- `bajar_cola.sh`: cola de descargas.
+- `bajar_cola.sh`: cola de descargas;
+- `revisar_bordes.py`: control de arranque y final de clips terminados;
+- `colas.py`: qué se dice antes y después de un clip en la llamada.
 
 Instalación: `bash instalar.sh` (agrega Inter y `.venv-fw` con faster-whisper).
 `render_lote.py` llama a `python3` del sistema y `ventanas_fw.py` corre con `.venv-fw/bin/python -I`.
@@ -163,3 +179,41 @@ Instalación: `bash instalar.sh` (agrega Inter y `.venv-fw` con faster-whisper).
 Reel de referencia: https://www.instagram.com/p/Dg7yQw9TmXt/
 Medidas tomadas de esa referencia: título blanco con palabra clave amarilla arriba de la franja,
 subtítulos chicos amarillos en itálica con borde negro, video en el centro, sin música.
+
+## 9. Registro: temas ya hechos y rechazados (para no repetir)
+
+Antes de elegir momentos de una llamada nueva, comparar con esta lista. Si el tema ya está, solo se hace si la versión nueva es claramente mejor (y se reemplaza la vieja).
+
+**Hechos y aprobados (dic. 2026, 92 clips en Drive):** todos tus leads tienen el mismo miedo · la gente le compra a tu certeza ·
+tu trabajo es despertar a la gente · hasta hoy me pongo nervioso · más directo, más te respetan · decí el precio con las cuotas ·
+por qué pido seña · vendé las vacaciones, no el aeropuerto · la pregunta para encontrar el propósito · el secreto del buen vendedor ·
+el precio que te da miedo ya lo estás pagando · no tengas miedo a quemar el lead · "es mucha plata" · toda llamada es una película ·
+del ¿lo hago? al ¿cómo lo hago? · nunca abras con esta pregunta · ¿tiempo o plata? su palanca · no cuestiones lo que nunca hiciste ·
+¿dijo que sí y desapareció? llamalo · cómo poner tus 3 precios · si te da vueltas preguntale esto · emoción y lógica ·
+con más clientes perdés el miedo · la prospección es matemática · prueba social externa · "¿tenés certificado?" ·
+¿tus leads no tienen plata? lo que te decís · ¿por qué ahora? · ¿no tiene plata? más razón · la pregunta que más palanca da ·
+no desactives una bomba que no existe (anticiparse a objeciones) · no preguntes cuánto tiene antes del pitch ·
+volver a cualificar como respuesta a objeción · llamadas como fábrica · no sos asesor, sos la autoridad · ¿no tiene tiempo? reprogramá ·
+momento de impacto (2 versiones) · cuánto quiere ganar para que valga la pena · oferta espejo · primera cita y ya querés el beso ·
+el millonario tiene tus mismos miedos · "el mes que viene" · ¿ahorrar mil o ganar 24 mil? · ¿qué haría tu versión 10? ·
+semana sin ventas, estás sembrando · ¿no tiene la plata? (3 versiones: preguntale esto / con cuánto cuenta / te falta info) ·
+tres meses de esfuerzo o toda la vida · ¿te dicen que presionás? buenísimo · quién le vende a quién · juego de volumen ·
+por qué no hago segundas llamadas · "eso ya lo sé" · ¿jugás para ganar o para no perder? · "lo tengo que pensar" ·
+¿800 dólares más? lo que ya perdió · "tengo que hacer números" · una víctima no le vende a otra víctima · las 3 garantías ·
+"me estás presionando" · vas a ser bueno cuando te aburra · ¿te dicen caro? no les des la razón · practicá objeciones con el cuerpo ·
+si te presiono es porque te puedo ayudar · una venta es como una película · si no te convence la respuesta, profundizá ·
+todas tus llamadas iguales · si pensás la pregunta no escuchás · los 2 miedos del lead · cómo sacar el deseo fácil ·
+no preguntes facturación, preguntá bolsillo · dejá de decir oportunidad · avisale al inicio que le vas a vender ·
+¿tiene 200? avanzá con 200 · la pregunta que saca la objeción real · "¿qué garantía me das?" · "no decido en caliente" ·
+"lo hablo con mi mujer": A o B · nunca cortes el discovery por anticiparte · la pregunta que hago en objeciones ·
+la parte más difícil de la cualificación · sin situación actual el costo no pesa · la pregunta después de cada punto ·
+debilitar una objeción antes de que aparezca · "vender online no funciona" · la pregunta que hace que se venda solo ·
+si ratoneás te llegan ratas · la frase del marco que te salva en objeciones · preguntas cortas.
+
+**Rechazados por Nacho (no rehacer):** Hacé tus preguntas en orden cronológico · El detalle que te hace ver más profesional ·
+Nunca te pongas a la par del lead · Nunca tires el precio solo · Para vender más, que parezca simple ·
+Sabé si tiene plata sin preguntárselo · Sin contexto no hay buenas preguntas · Vendé el qué, no el cómo · No le preguntes si cree que funciona.
+
+Títulos que Nacho cambió (usar ese estilo): "Tu lead tiene una batería de presión" → "Closer: decí el precio directamente con las cuotas";
+"No pienses en un elefante rosa" → "Evitá esto para comisionar más como closer"; "La pregunta que uso para sacar el deseo" → "¿Cómo sacar el deseo fácil?";
+"Nunca cortes el discovery por objeciones" → "Nunca cortes el discovery por anticiparte objeciones".
