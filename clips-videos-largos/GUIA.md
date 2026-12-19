@@ -219,9 +219,10 @@ Títulos que Nacho cambió (usar ese estilo): "Tu lead tiene una batería de pre
 "Nunca cortes el discovery por objeciones" → "Nunca cortes el discovery por anticiparte objeciones".
 
 ## 10. B-roll de llamadas (prueba social)
-- 10 s por llamada, **sin audio ni subtítulos**, 1920×1080. Todo desenfocado menos el cuadro de Nacho (alumnos, pantallas y notetaker quedan borrosos).
+- 10 s por llamada, **sin audio ni subtítulos**, 1920×1080. **La llamada entera, sin desenfocar a nadie** (caras y nombres a la vista: Nacho lo pidió así, es prueba social).
+- Elegir momentos en **vista de galería** (gente en cámara), no con pantalla compartida.
+- Comando directo: `ffmpeg -ss <t> -t 10 -i call.mp4 -an -vf "scale=1920:1080:flags=lanczos,fps=30,eq=contrast=1.04:saturation=1.08,fade=t=in:d=0.25,fade=t=out:st=9.75:d=0.25,format=yuv420p" -c:v libx264 -b:v 4.2M salida.mp4`
 - Momento: dentro de un tramo donde Nacho explica (clips.json), con el cuadro quieto 10 s y la cámara prendida.
 - **Si aparece Nicolás González en la llamada, ese momento no va** (el script lee los nombres de los cuadros y lo descarta; igual revisar la hoja de control).
-- Uso: `python scripts/broll_llamada.py <carpeta> -` (elige el momento y guarda una foto de control), revisar, y después `FORZAR=1 python scripts/broll_llamada.py <carpeta> salida.mp4 <t> <x,y,w,h>`.
-- Llamadas grupales o con cuadros pegados: marcar el cuadro de Nacho a mano (x,y,w,h en 1280×720).
+- `scripts/broll_llamada.py <carpeta> -` sirve para proponer un momento (guarda una foto de control); la versión con desenfoque quedó descartada.
 - Drive: "B-roll llamada NN.mp4" en la carpeta "Dando consultoria".
