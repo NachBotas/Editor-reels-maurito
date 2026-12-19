@@ -69,35 +69,48 @@ def ritmo(src,W,Wc):
         return min([w['s'] for w in tod if w['s']>t+0.05]+[B])
     def ant(t):
         return max([w['e'] for w in tod if w['e']<t-0.05]+[A])
-    segs=[]
-    for w in W:
-        s,e=w['s'],w['e']
+    segs=[]   # [inicio, fin, rango donde puede ir el corte de inicio, rango del corte de fin]
+    for iw,w in enumerate(W):
+        s,e=w['s'],w['e']; nx=sig(w['s']); pv=ant(w['e'])
+        # primera y última palabra del clip: que terminen enteras aunque la transcripción las ubique mal
+        if iw==len(W)-1: nx=max(nx,sig(w['e']+0.4))
+        if iw==0: pv=min(pv,ant(w['s']-0.4))
         k=fr(e)                      # estirar el final hasta que termine la voz real
-        lim=fr(min(sig(w['s'])-0.02,e+0.9))
+        lim=fr(min(nx-0.02,e+0.9))
         while k<lim and on[k]: k+=1
         e=max(e,A+k/100)
         k=fr(s)                      # y el inicio hasta donde arranca la voz
-        lim=fr(max(ant(w['e'])+0.02,s-0.5))
+        lim=fr(max(pv+0.02,s-0.5))
         while k>lim and on[k-1]: k-=1
         s=min(s,A+k/100)
-        s-=0.08; e+=0.12             # aire chico para que no suene cortado
-        if segs and s-segs[-1][1]<0.25: segs[-1][1]=max(segs[-1][1],e)
-        else: segs.append([s,e])
+        # aire chico, pero nunca metiéndose en la palabra de al lado (cuando se habla de corrido)
+        s2=max(s-0.08,min(s,pv+0.01)); e2=min(e+0.12,max(e,nx-0.01))
+        rs=(max(pv+0.01,s2-0.1),w['s']); re_=(max(w['e'],e-0.03),max(e2,nx-0.01) if nx-e2<0.15 else e2+0.1)
+        if segs and s2-segs[-1][1]<0.25: segs[-1][1]=max(segs[-1][1],e2); segs[-1][3]=re_
+        else: segs.append([s2,e2,rs,re_])
     for i in range(1,len(segs)):
         if segs[i][0]<segs[i-1][1]: segs[i][0]=segs[i-1][1]
     # silencios largos DENTRO de un tramo (la transcripción a veces estira una palabra sobre la pausa)
     out=[]
-    for s,e in segs:
-        a=fr(s); b=fr(e); k=a; cur=s
+    for s,e,rs,re_ in segs:
+        a=fr(s); b=fr(e); k=a; cur=s; rcur=rs
         while k<b:
             if not on[k]:
                 j=k
                 while j<b and not on[j]: j+=1
                 if j-k>=35 and k>a and j<b:          # pausa de 0,35 s o más con voz a los dos lados
-                    out.append([cur,A+k/100+0.12]); cur=A+j/100-0.08
+                    t1=A+k/100+0.12; t0=A+j/100-0.08
+                    out.append([cur,t1,rcur,(t1-0.1,t1+0.1)]); cur=t0; rcur=(t0-0.1,t0+0.1)
                 k=j
             else: k+=1
-        out.append([cur,e])
+        out.append([cur,e,rcur,re_])
+    # llevar cada corte al punto más silencioso dentro de su rango (el hueco entre dos palabras)
+    def hueco(t,r):
+        i0,i1=fr(min(t,r[0])),fr(max(t,r[1]))
+        return A+(i0+int(np.argmin(db[i0:i1+1])))/100 if i1>i0 else t
+    out=[[hueco(x,rx),hueco(y,ry)] for x,y,rx,ry in out]
+    for i in range(1,len(out)):
+        if out[i][0]<out[i-1][1]: out[i][0]=out[i-1][1]
     return [x for x in out if x[1]-x[0]>0.15]
 
 GAP=0.55   # silencio que se corta (s): más chico corta palabras
@@ -120,7 +133,7 @@ def cortar(src,W,crop,out,Wc=None):
         cw,ch=int(fw/z)//2*2,int(fh/z)//2*2; x0=int(cx*(1-1/z)); y0=int(cy*(1-1/z))
         zf=f',crop={cw}:{ch}:{x0}:{y0},scale={fw}:{fh}:flags=lanczos' if z!=1.0 else ''
         fc.append(f'[0:v]trim={s-off:.3f}:{e-off:.3f},setpts=PTS-STARTPTS{zf},setsar=1[v{i}]')
-        fc.append(f'[0:a]atrim={s-off:.3f}:{e-off:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.02,afade=t=out:st={max(0,e-s-0.04):.3f}:d=0.04[a{i}]')
+        fc.append(f'[0:a]atrim={s-off:.3f}:{e-off:.3f},asetpts=PTS-STARTPTS,afade=t=in:d={0.06 if i==0 else 0.02},afade=t=out:st={max(0,e-s-(0.12 if i==len(segs)-1 else 0.04)):.3f}:d={0.12 if i==len(segs)-1 else 0.04}[a{i}]')
         ins.append(f'[v{i}][a{i}]'); mp.append((s,e,t)); t+=e-s; since+=e-s
     fc.append(''.join(ins)+f'concat=n={len(segs)}:v=1:a=1[v][a]')
     a1=segs[-1][1]+1
@@ -156,5 +169,11 @@ for c in C:
         src,W,a,b=cortar(src,W,c['crop'],os.path.join(d,'cut_%s.mp4'%c['n']),Wc if os.environ.get('RITMO','1')=='1' else None)
     wf=os.path.join(d,'w_final_%s.json'%c['n']); json.dump(W,open(wf,'w'),ensure_ascii=False)
     out=os.path.join(SALIDA,'%s_%s.mp4'%(os.path.basename(os.path.abspath(d)),c['n']))
-    subprocess.run(['python3',os.path.join(AQUI,'clip_fathom.py'),'render',src,wf,str(round(a,2)),str(round(b,2)),c['t'],c['crop'],out],check=True)
-    print('ok',c['n'],round(b-a,1),'s',flush=True)
+    subprocess.run(['python3',os.path.join(AQUI,'clip_fathom.py'),'render',src,wf,str(round(a,2)),str(round(b,2)),c['t'],c['crop'],out],check=True,env=dict(os.environ,BN='1') if c.get('bn') else None)
+    vel=float(os.environ.get('VEL','1.1'))   # Nacho: todo a 1,1x, sin perder palabras (atempo no cambia el tono)
+    if vel!=1.0:
+        tmp=out.replace('.mp4','_vel.mp4')
+        subprocess.run(['ffmpeg','-v','error','-y','-i',out,'-filter_complex',f'[0:v]setpts=PTS/{vel}[v];[0:a]atempo={vel}[a]','-map','[v]','-map','[a]',
+            '-r','30','-c:v','libx264','-crf','18','-preset','medium','-c:a','aac','-b:a','192k','-ar','48000','-movflags','+faststart',tmp],check=True)
+        os.replace(tmp,out)
+    print('ok',c['n'],round((b-a)/vel,1),'s',flush=True)
