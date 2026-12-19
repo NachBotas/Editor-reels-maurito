@@ -127,18 +127,36 @@ def cortar(src,W,crop,out,Wc=None):
         if segs[i][0]<segs[i-1][1]: segs[i][0]=segs[i-1][1]
     fw,fh=[int(v) for v in subprocess.run(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height','-of','csv=p=0',src],capture_output=True,text=True).stdout.strip().split(',')[:2]]
     x,y,w_,h_=[int(v) for v in crop.split(',')]; cx,cy=x+w_/2,y+h_/2
-    fc=[];ins=[];z=1.0;since=0;t=0;mp=[]; off=max(0,segs[0][0]-1)
+    # Se renderiza por tandas de tramos cercanos: un solo filtro con muchos tramos lejanos
+    # guarda en memoria todos los cuadros del medio y se queda sin RAM.
+    z=1.0;since=0;t=0;mp=[];zs=[]
     for i,(s,e) in enumerate(segs):
         if i>0 and since>=3.0: z=1.08 if z==1.0 else 1.0; since=0
-        cw,ch=int(fw/z)//2*2,int(fh/z)//2*2; x0=int(cx*(1-1/z)); y0=int(cy*(1-1/z))
-        zf=f',crop={cw}:{ch}:{x0}:{y0},scale={fw}:{fh}:flags=lanczos' if z!=1.0 else ''
-        fc.append(f'[0:v]trim={s-off:.3f}:{e-off:.3f},setpts=PTS-STARTPTS{zf},setsar=1[v{i}]')
-        fc.append(f'[0:a]atrim={s-off:.3f}:{e-off:.3f},asetpts=PTS-STARTPTS,afade=t=in:d={0.06 if i==0 else 0.02},afade=t=out:st={max(0,e-s-(0.12 if i==len(segs)-1 else 0.04)):.3f}:d={0.12 if i==len(segs)-1 else 0.04}[a{i}]')
-        ins.append(f'[v{i}][a{i}]'); mp.append((s,e,t)); t+=e-s; since+=e-s
-    fc.append(''.join(ins)+f'concat=n={len(segs)}:v=1:a=1[v][a]')
-    a1=segs[-1][1]+1
-    out2=out.replace('.mp4','.mkv')
-    subprocess.run(['ffmpeg','-v','error','-y','-ss',f'{off:.3f}','-to',f'{a1:.3f}','-i',src,'-filter_complex',';'.join(fc),'-map','[v]','-map','[a]','-c:v','libx264','-crf','12','-preset','fast','-c:a','pcm_s16le','-ar','48000',out2],check=True)
+        zs.append(z); mp.append((s,e,t)); t+=e-s; since+=e-s
+    grupos=[[0]]
+    for i in range(1,len(segs)):
+        g=grupos[-1]
+        if len(g)>=8 or segs[i][1]-segs[g[0]][0]>40: grupos.append([i])
+        else: g.append(i)
+    out2=out.replace('.mp4','.mkv'); partes=[]
+    for gi,g in enumerate(grupos):
+        off=max(0,segs[g[0]][0]-1); fc=[];ins=[]
+        for k,i in enumerate(g):
+            s,e=segs[i]; z=zs[i]
+            cw,ch=int(fw/z)//2*2,int(fh/z)//2*2; x0=int(cx*(1-1/z)); y0=int(cy*(1-1/z))
+            zf=f',crop={cw}:{ch}:{x0}:{y0},scale={fw}:{fh}:flags=lanczos' if z!=1.0 else ''
+            fc.append(f'[0:v]trim={s-off:.3f}:{e-off:.3f},setpts=PTS-STARTPTS{zf},setsar=1[v{k}]')
+            fc.append(f'[0:a]atrim={s-off:.3f}:{e-off:.3f},asetpts=PTS-STARTPTS,afade=t=in:d={0.06 if i==0 else 0.02},afade=t=out:st={max(0,e-s-(0.12 if i==len(segs)-1 else 0.04)):.3f}:d={0.12 if i==len(segs)-1 else 0.04}[a{k}]')
+            ins.append(f'[v{k}][a{k}]')
+        fc.append(''.join(ins)+f'concat=n={len(g)}:v=1:a=1[v][a]')
+        pp=out2.replace('.mkv','_p%02d.mkv'%gi); partes.append(pp)
+        subprocess.run(['ffmpeg','-v','error','-y','-ss',f'{off:.3f}','-to',f'{segs[g[-1]][1]+1:.3f}','-i',src,'-filter_complex',';'.join(fc),'-map','[v]','-map','[a]','-c:v','libx264','-crf','12','-preset','fast','-c:a','pcm_s16le','-ar','48000',pp],check=True)
+    if len(partes)==1: os.replace(partes[0],out2)
+    else:
+        lst=out2+'.txt'; open(lst,'w').write(''.join("file '%s'\n"%os.path.abspath(pp) for pp in partes))
+        subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',lst,'-c','copy',out2],check=True)
+        for pp in partes: os.remove(pp)
+        os.remove(lst)
     W2=[]
     for w in W:
         for s,e,t0 in mp:

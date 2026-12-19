@@ -133,6 +133,9 @@ Nacho: "identificar el pico de interés de los videos y arrancar por esa parte s
 - Si una palabra se dice pero no está en `txt`, se corta. Para dejarla, escribirla.
 - Cortes viejos (margen −0,15/+0,28 s sobre los tiempos de whisper) dejaban pausas largas o se comían finales: ahora se mide el audio (ver sección 3).
 - Si whisper oye más palabras que las del texto en un tramo (porque se sacó algo), la alineación empareja por parecido palabra a palabra; antes repartía el tiempo y lo sacado volvía a aparecer.
+- **Final cortado:** si el clip termina con la voz alta (los últimos 50 ms por encima de −25 dB), revisar qué se dice justo después en la llamada. Casos vistos: `b` cae antes de que termine la última palabra (subir `b` hasta el silencio siguiente) o el texto termina a mitad de frase y Nacho sigue hablando sin pausa (sumar al `txt` el resto de la frase hasta una pausa real).
+- **Clips con muchos tramos lejanos** (texto armado con partes separadas por minutos) se quedaban sin RAM: ahora `render_lote.py` renderiza por tandas de hasta 8 tramos / 40 s y las une.
+- **Nunca correr dos renders del mismo clip a la vez** (por ejemplo, el lote y uno a mano): se pisan los archivos y sale un video cortado.
 
 ## 6. Herramientas
 
