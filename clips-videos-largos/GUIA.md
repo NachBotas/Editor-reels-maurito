@@ -217,3 +217,11 @@ Sabé si tiene plata sin preguntárselo · Sin contexto no hay buenas preguntas 
 Títulos que Nacho cambió (usar ese estilo): "Tu lead tiene una batería de presión" → "Closer: decí el precio directamente con las cuotas";
 "No pienses en un elefante rosa" → "Evitá esto para comisionar más como closer"; "La pregunta que uso para sacar el deseo" → "¿Cómo sacar el deseo fácil?";
 "Nunca cortes el discovery por objeciones" → "Nunca cortes el discovery por anticiparte objeciones".
+
+## 10. B-roll de llamadas (prueba social)
+- 10 s por llamada, **sin audio ni subtítulos**, 1920×1080. Todo desenfocado menos el cuadro de Nacho (alumnos, pantallas y notetaker quedan borrosos).
+- Momento: dentro de un tramo donde Nacho explica (clips.json), con el cuadro quieto 10 s y la cámara prendida.
+- **Si aparece Nicolás González en la llamada, ese momento no va** (el script lee los nombres de los cuadros y lo descarta; igual revisar la hoja de control).
+- Uso: `python scripts/broll_llamada.py <carpeta> -` (elige el momento y guarda una foto de control), revisar, y después `FORZAR=1 python scripts/broll_llamada.py <carpeta> salida.mp4 <t> <x,y,w,h>`.
+- Llamadas grupales o con cuadros pegados: marcar el cuadro de Nacho a mano (x,y,w,h en 1280×720).
+- Drive: "B-roll llamada NN.mp4" en la carpeta "Dando consultoria".
