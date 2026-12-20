@@ -118,3 +118,5 @@ Son temas comerciales: Instagram puede silenciar el audio o bajar el alcance. Si
 - [ ] Velocidad la que eligió (normal o 1,1×), voz clara, música presente pero debajo, −13,5/−14 LUFS.
 
 Referencias y análisis: `referencias/` (Maurito, los dos reels de subtítulos, notas de cada pedido).
+
+- **Video de prueba en tarjeta** (scroll de llamadas, pantalla de ventas, etc.): `bash scripts/tarjeta_video.sh reel_final.mp4 clip.mp4 <segundo final> salida.mp4 [crop] [velocidad]`. Tarjeta redondeada con sombra arriba de la cabeza, 3,6 s, tapa el gráfico de esa frase. Para el scroll de Fathom en 4K: crop `2640:2160:600:0`, velocidad 1.6. Va en "hice más de 3.000 llamadas".
