@@ -28,6 +28,7 @@ Todo lo que Nacho aprobó en diciembre de 2026, punto por punto. Seguirlo tal cu
 
 ## Paso 2 — Color
 - **Aprobado:** `scripts/grade_dlog.sh` ("grade 7"): curva para D-Log, saturación 1,3, balance apenas cálido en medios y luces, viñeta suave. Natural, nada dramático. No usar el look "cine teal" (a Nacho no le gustó).
+- **Selfie de celular (Rec.709, luz cálida de interior):** `GRADE=grade_selfie.sh python3 scripts/build_base.py ...` (baja un poco el amarillo de la lámpara, contraste y vida leves). En selfie el zoom va muy leve (`"zoom": [[1.0,1.015],[1.045,1.06]]`), con cortes extra de encuadre cada 2–3 s en vez de zoom, y los textos más abajo (`"y": [1360,1430]`) porque la cara queda más grande.
 - Si pide "más vida": sumar `vibrance=intensity=0.35,eq=saturation=1.16:contrast=1.06:gamma=0.97` (versión B) o la suave `vibrance=intensity=0.18,eq=saturation=1.08:contrast=1.03:gamma=0.98` (A). Cuidar que la piel no se ponga naranja.
 
 ## Paso 3 — Subtítulos (el spec)

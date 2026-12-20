@@ -2,7 +2,7 @@
 # cortes.json: [[a,b],...] en segundos del crudo. Gradea cada corte y concatena -> base.mp4, voz.wav, cuts.json
 import json, subprocess, sys, os
 src, cuts_f, out = sys.argv[1], sys.argv[2], sys.argv[3]
-G = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'grade_dlog.sh')
+G = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.environ.get('GRADE', 'grade_dlog.sh'))  # GRADE=grade_selfie.sh para celular
 cuts = json.load(open(cuts_f)); os.makedirs(out + '/seg', exist_ok=True)
 lst, starts, t = [], [], 0.0
 for i, (a, b) in enumerate(cuts):
