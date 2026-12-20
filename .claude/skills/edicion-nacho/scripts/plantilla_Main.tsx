@@ -221,13 +221,13 @@ export const Main: React.FC = () => {
     </AbsoluteFill>}
     {BR.map((b, i) => <BRoll key={'b' + i} b={b} t={t} />)}
     {HOOK.map((h, i) => <React.Fragment key={'h' + i}><Shots p={h} t={t} end={h.end} /><Graph p={h} t={t} end={h.end} /><Icons p={h} t={t} end={h.end} /></React.Fragment>)}
-    <AbsoluteFill>{live.map(i => <Shots key={'s' + i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 99} />)}</AbsoluteFill>
-    <AbsoluteFill>{live.map(i => <Graph key={'g' + i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 99} />)}</AbsoluteFill>
-    <AbsoluteFill>{live.map(i => <Icons key={'i' + i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 99} />)}</AbsoluteFill>
+    <AbsoluteFill>{live.map(i => <Shots key={'s' + i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 9999} />)}</AbsoluteFill>
+    <AbsoluteFill>{live.map(i => <Graph key={'g' + i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 9999} />)}</AbsoluteFill>
+    <AbsoluteFill>{live.map(i => <Icons key={'i' + i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 9999} />)}</AbsoluteFill>
     {/* text sits between the background and the person */}
-    <AbsoluteFill>{live.map(i => <Phrase key={i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 99} />)}</AbsoluteFill>
+    <AbsoluteFill>{live.map(i => <Phrase key={i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 9999} />)}</AbsoluteFill>
     {/* the line below the keyword goes in front, so the head never hides it */}
-    <AbsoluteFill>{live.map(i => <Phrase key={'f' + i} p={PH[i]} t={t} front end={i + 1 < PH.length ? PH[i + 1].a : 99} />)}</AbsoluteFill>
+    <AbsoluteFill>{live.map(i => <Phrase key={'f' + i} p={PH[i]} t={t} front end={i + 1 < PH.length ? PH[i + 1].a : 9999} />)}</AbsoluteFill>
     <Audio src={staticFile('voz.wav')} />
     {SFX.map((s, i) => <Sequence key={i} from={Math.max(0, Math.round(s.t * fps))}><Audio src={staticFile(`fx/${s.f}.wav`)} volume={s.v ?? 0.2} /></Sequence>)}
   </AbsoluteFill>;
