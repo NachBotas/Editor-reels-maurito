@@ -75,7 +75,7 @@ const Icons: React.FC<{p: P; t: number; end: number}> = ({p, t, end}) => {
 
 // ===== CADENA DE ÍCONOS (flows): íconos que aparecen al ritmo de lo que dice, unidos por una línea que se dibuja =====
 // Nacho: "que los recursos acompañen lo que uno dice... el ícono, una lineita y que se conecte". x: true = tachado en rojo (lo que NO).
-const ICTOP = 250, ICSC = 1, GTOP = 165, GSC = 1, FLTOP = 200, FLSC = 1, PHL = 60, PHR = 60;
+const ICTOP = 250, ICSC = 1, GTOP = 165, GSC = 1, FLTOP = 200, FLSC = 1, PHL = 60, PHR = 60, IMGW = 470, IMGTOP = 170, IMGAL = 'center', IMGPR = 0;
 type FN = {ic: string; t: number; label?: string; x?: boolean};
 type FLw = {a: number; end: number; nodes: FN[]; link?: boolean; col?: string};
 const FL: FLw[] = [];
@@ -176,11 +176,11 @@ const Shots: React.FC<{p: P; t: number; end: number}> = ({p, t, end}) => {
   const dim = Math.min(1, lin(t, at - 0.2, at + 0.2)) * (1 - x);
   return <AbsoluteFill style={{opacity: 1 - x, filter: `blur(${x * 14}px)`}}>
     <AbsoluteFill style={{background: `rgba(0,0,0,${0.35 * dim})`}} />
-    <div style={{position: 'absolute', left: 0, right: 0, top: 170, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
+    <div style={{position: 'absolute', left: 0, right: IMGPR, top: IMGTOP, display: 'flex', flexDirection: 'column', alignItems: IMGAL}}>
     {p.img.map((src, j) => {
       const st = at + j * 0.32; const q = lin(t, st, st + 0.45); const e = Easing.out(Easing.back(1.5))(q);
       const ox = OFF[j % OFF.length];
-      return <div key={j} style={{width: 470, marginTop: j ? 6 : 0, opacity: Math.min(1, q * 1.8), position: 'relative', zIndex: j,
+      return <div key={j} style={{width: IMGW, marginTop: j ? 6 : 0, opacity: Math.min(1, q * 1.8), position: 'relative', zIndex: j,
         transform: `translateX(${ox}px) translateY(${(1 - e) * 90}px) rotate(${ROT[j % ROT.length] * (0.6 + 0.4 * e)}deg) scale(${0.75 + 0.25 * e})`, filter: `blur(${(1 - Math.min(1, q * 1.5)) * 12}px)`}}>
         <img src={staticFile('comp/' + src)} style={{width: '100%', borderRadius: 24, boxShadow: '0 20px 50px rgba(0,0,0,0.45)', display: 'block'}} />
       </div>;

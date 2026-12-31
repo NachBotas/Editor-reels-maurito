@@ -105,9 +105,10 @@ if sp.get('flows'):
     s = s.replace("const FL: FLw[] = [];", "const FL: FLw[] = " + json.dumps(sp['flows'], ensure_ascii=False) + ";")
 # posición/escala de íconos, gráficos y cadenas (selfie con la cabeza alta: subirlos y achicarlos)
 pos = sp.get('pos', {})
-s = s.replace("const ICTOP = 250, ICSC = 1, GTOP = 165, GSC = 1, FLTOP = 200, FLSC = 1, PHL = 60, PHR = 60;",
-              "const ICTOP = %s, ICSC = %s, GTOP = %s, GSC = %s, FLTOP = %s, FLSC = %s, PHL = %s, PHR = %s;" % tuple(pos.get(k, d) for k, d in
-              (('ictop', 250), ('icsc', 1), ('gtop', 165), ('gsc', 1), ('fltop', 200), ('flsc', 1), ('phl', 60), ('phr', 60))))
+s = s.replace("const ICTOP = 250, ICSC = 1, GTOP = 165, GSC = 1, FLTOP = 200, FLSC = 1, PHL = 60, PHR = 60, IMGW = 470, IMGTOP = 170, IMGAL = 'center', IMGPR = 0;",
+              "const ICTOP = %s, ICSC = %s, GTOP = %s, GSC = %s, FLTOP = %s, FLSC = %s, PHL = %s, PHR = %s, IMGW = %s, IMGTOP = %s, IMGAL = '%s', IMGPR = %s;" % tuple(pos.get(k, d) for k, d in
+              (('ictop', 250), ('icsc', 1), ('gtop', 165), ('gsc', 1), ('fltop', 200), ('flsc', 1), ('phl', 60), ('phr', 60),
+               ('imgw', 470), ('imgtop', 170), ('imgal', 'center'), ('imgpr', 0))))
 s = s.replace("const BR: BRc[] = [];", "const BR: BRc[] = [\n" + "\n".join(brs) + "\n];")
 s = s.replace("const ICONS: Record<string, string> = {};", "const ICONS: Record<string, string> = " + json.dumps(body) + ";")
 open(out, 'w').write(s)
