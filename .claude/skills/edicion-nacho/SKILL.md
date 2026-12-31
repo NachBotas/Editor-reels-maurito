@@ -41,7 +41,7 @@ Cada frase `ph`:
 - `a` = cuándo entra la línea chica; `top` = línea chica (lo que dice antes de la palabra clave).
 - `key` = **palabra clave gigante** (1–2 palabras o una cifra: `US$100-300`, `«CLASE»`); `k` = el segundo exacto en que la dice.
 - `bot` / `b` = línea chica de abajo, opcional (se alinea a la derecha).
-- **CTA al final:** la última frase (`comentame «PALABRA»`) queda en pantalla **3 s más** después de que termina de hablar, para que la gente la pueda escribir: el último cuadro se congela con el CTA y la música sigue y baja. Se ajusta con `"hold"` en el spec (por defecto 3).
+- **CTA al final:** la frase del CTA (`comentame «PALABRA»`) queda en pantalla hasta el final del video, aunque él siga hablando (si después dice "y te mando la clase…", va como línea de abajo de esa misma frase). **Nada de imagen congelada al final**: Nacho (dic 2026) dijo que los 3-5 s quietos "quedan súper raros"; el video termina 0,6 s después de la última palabra (`"hold"` en el spec, por defecto 0,6) y se recorta el silencio que deja la música.
 - Una frase cada 1,5–3 s. Que la línea chica + la clave lean como la frase que dice.
 
 Colores (sólidos, nunca degradé, con brillo suave del mismo color):
@@ -117,7 +117,7 @@ Son temas comerciales: Instagram puede silenciar el audio o bajar el alcance. Si
 - [ ] Textos legibles, sin tapar la cara; nada blanco sobre la remera blanca.
 - [ ] Verde en lo positivo, rojo en lo negativo, un solo momento blanco.
 - [ ] 5–7 íconos y 3–4 gráficos en todo el video, sin cifras inventadas.
-- [ ] El CTA queda en pantalla 3 s después de que lo dice (`hold`).
+- [ ] El CTA queda en pantalla hasta el final, sin imagen congelada (termina ~0,6 s después de la última palabra).
 - [ ] Sonidos suaves, ninguno de varios golpes.
 - [ ] Velocidad la que eligió (normal o 1,1×), voz clara, música presente pero debajo, −13,5/−14 LUFS.
 

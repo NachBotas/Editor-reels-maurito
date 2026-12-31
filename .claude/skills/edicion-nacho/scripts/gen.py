@@ -5,7 +5,7 @@ import json, sys, re
 import os
 tpl = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plantilla_Main.tsx')).read()
 sp = json.load(open(sys.argv[1])); out = sys.argv[2]
-TB = sp['total']; HOLD = sp.get('hold', 3.0); T = round(TB + HOLD, 2); cuts = sp['cuts'] + [T]  # HOLD: el CTA queda en pantalla 3 s más al final
+TB = sp['total']; HOLD = sp.get('hold', 0.6); T = round(TB + HOLD, 2); cuts = sp['cuts'] + [T]  # HOLD: el CTA queda en pantalla 3 s más al final
 # zoom: one soft curve per take, alternating framing so each cut reads
 zk = []
 for i in range(len(cuts) - 1):
