@@ -8,11 +8,17 @@ sp = json.load(open(sys.argv[1])); out = sys.argv[2]
 TB = sp['total']; HOLD = sp.get('hold', 0.6); T = round(TB + HOLD, 2); cuts = sp['cuts'] + [T]  # HOLD: el CTA queda en pantalla 3 s más al final
 # zoom: one soft curve per take, alternating framing so each cut reads
 zk = []
+# "zoompat": encuadres que rotan toma por toma, [inicio, fin]; si inicio > fin el corte entra cerca y se va alejando despacio.
+# "zoomhook": [z_inicio, z_fin, segundos]: arranque que corta el scroll (entra muy cerca y se aleja rápido en la primera toma).
+ZP = sp.get('zoompat') or sp.get('zoom', [[1.0, 1.05], [1.07, 1.11]])
+HK = sp.get('zoomhook')
 for i in range(len(cuts) - 1):
     a, b = cuts[i], cuts[i + 1]
     if b - a < 0.35: continue
-    ZA, ZB = sp.get('zoom', [[1.0, 1.05], [1.07, 1.11]])
-    z0, z1 = ZA if i % 2 == 0 else ZB
+    z0, z1 = ZP[i % len(ZP)]
+    if i == 0 and HK and b - a > HK[2] + 0.3:
+        zk.append(f"  [[{a}, {HK[0]}], [{round(a + HK[2], 2)}, {HK[1]}], [{round(b - 0.03, 2)}, {round(HK[1] + 0.015, 3)}]],")
+        continue
     zk.append(f"  [[{a}, {z0}], [{round(b - 0.03, 2)}, {z1}]],")
 ph = sp['ph']; lines = []
 for i, p in enumerate(ph):
@@ -50,6 +56,8 @@ for p in ph:
     else:
         f, v = rot[r % len(rot)]; r += 1
         sfx.append(f"  fx({p['k']}, '{f}', {v}),")
+if HK:  # el zoom de arranque lleva un whoosh suave en el medio del alejamiento
+    sfx.append(f"  fx({round(max(0.5, HK[2]), 2)}, 'woosh', .09),")  # pico del woosh (0,49 s) al terminar el alejamiento
 for j, t in enumerate(sp.get('sections', [])):
     f, v = wrot[j % len(wrot)]
     sfx.append(f"  fx({t}, '{f}', {v}),")
