@@ -23,6 +23,10 @@ Estilo preferido para reels de público adulto: **vector plano editorial**, ver 
 ## Edición de videos reales (cabeza parlante) — reglas de Nacho
 
 - **Edición aprobada (la de siempre, rápida): skill `.claude/skills/edicion-nacho/`** (estilo Maurito sin recorte: color natural, subtítulos de dos niveles con color sólido y brillo, blanco y negro 15 fps con grano, íconos y gráficos de vidrio, 1,1×, música con ducking). Seguirla punto por punto.
+  - Siempre respetar las **zonas que tapa Instagram** (arriba 0–200 px, abajo desde 1500 px, botones a la derecha x > 940 entre y 1000–1650): ningún texto ni recurso ahí. Revisarlo con fotos sueltas antes de exportar.
+  - Letra grande (línea chica hasta 72 px, palabra clave hasta 245 px), claves cortas de 1–2 palabras.
+  - Recursos que acompañan lo que dice: **cadenas de íconos que se van conectando con una línea** cuando explica un concepto o un proceso (y tachados en rojo para lo que NO).
+  - Color por defecto: "cine pastel" (`grade_pastel.sh`). Sin imagen congelada al final y la música sonando hasta el último segundo.
 - Reel en **pantalla dividida** (cara arriba, iPad/Miro abajo, franja negra con subtítulos): skill `.claude/skills/reel-pantalla-dividida/`. Seguirla punto por punto.
 - Variante con la palabra detrás de la persona (más lenta, con recorte): skill `.claude/skills/reel-detras-del-sujeto/` (palabra gigante detrás de la persona, cristal azul/rojo con brillo suave, Helvetica, fade + desenfoque, zooms suaves). Seguirla punto por punto.
 - **No dibujar ilustraciones propias** (autitos, bolsas de plata, íconos hechos a mano, emojis dibujados). Quedan "pedorras".
