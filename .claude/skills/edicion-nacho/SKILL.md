@@ -21,7 +21,7 @@ Todo lo que Nacho aprobó en diciembre de 2026, punto por punto. Seguirlo tal cu
 ## Paso 1 — Cortes (de crudo a base)
 1. Sacar el audio: `ffmpeg -i crudo.mp4 -vn -ac 1 -ar 16000 audio16.wav`.
 2. Transcribir por tomas: `python3 scripts/tomas.py` (en la carpeta del audio; Whisper small, español, tiempos por palabra) → `tomas.json` y una lista en pantalla (una línea por toma, cortada en los silencios de ≥0,45 s).
-3. Elegir, para cada frase del guion, **la última toma limpia**. Sacar: errores, falsos arranques, repeticiones, frases que repiten una idea ya dicha, muletillas. Si hay guion, respetarlo (el gancho del guion manda) y avisar qué frases no se grabaron.
+3. Elegir, para cada frase del guion, **la última toma limpia**. Entre tomas no puede quedar más de ~0,15 s de silencio (Nacho notó "un mini silencio" en el primer corte del EXTRA): medir el audio en cada unión y apretar el fin/inicio del corte. Sacar: errores, falsos arranques, repeticiones, frases que repiten una idea ya dicha, muletillas. Si hay guion, respetarlo (el gancho del guion manda) y avisar qué frases no se grabaron.
 4. Objetivo: 60–90 s antes de acelerar.
 5. `cortes.json` = `[[inicio, fin], ...]` en segundos del crudo → `python3 scripts/build_base.py crudo.mp4 cortes.json ed/`. Cada corte lleva 0,06 s antes y 0,14 s después y sale ya con color (paso 2). Devuelve `ed/base.mp4` y `ed/cuts.json` (dónde empieza cada toma en el video nuevo).
 6. Tiempos de palabra en el video nuevo, sin volver a transcribir: `nuevo = inicio_toma_editada + (t_palabra − (inicio_corte − 0,06))`.
@@ -31,7 +31,7 @@ Todo lo que Nacho aprobó en diciembre de 2026, punto por punto. Seguirlo tal cu
 - **Selfie de celular (Rec.709, luz cálida de interior):** `GRADE=grade_selfie.sh python3 scripts/build_base.py ...` (baja un poco el amarillo de la lámpara, contraste y vida leves). En selfie el zoom va muy leve (`"zoom": [[1.0,1.015],[1.045,1.06]]`), con cortes extra de encuadre cada 2–3 s en vez de zoom, y los textos más abajo (`"y": [1360,1430]`) porque la cara queda más grande.
 - **"Cine suave" (aprobado dic 2026, el que Nacho pide ahora):** `GRADE=grade_cine_suave.sh` — solo corrección: un poco más de intensidad, altas luces un poco más bajas y orange-teal apenas. Con luz de lámpara muy cálida ya viene sin calentar los medios para que la piel no se ponga naranja. Nada de suavizar la piel.
 - **"Cine pastel" (lo último que pidió, dic 2026: "más cinematográfico, más pastel, que no sea tan digital"):** `GRADE=grade_pastel.sh` — negros apenas lavados, luces que caen suave, color un poco más apagado, sombras frías / luces cálidas apenas, una pizca de desenfoque (le saca lo filoso del celular) y grano fino. Es el look por defecto para los reels de Nacho desde el EXTRA.
-- **Selfie con la cabeza alta en el cuadro:** si los íconos, gráficos o cadenas tapan el pelo, subirlos y achicarlos con `"pos"` en el spec: `{"ictop":140,"icsc":0.8,"gtop":120,"gsc":0.74,"fltop":130,"flsc":0.9}`.
+- **Selfie con la cabeza alta en el cuadro:** si los íconos, gráficos o cadenas tapan el pelo, subirlos y achicarlos con `"pos"` en el spec: `{"ictop":165,"icsc":0.75,"gtop":150,"gsc":0.7,"fltop":160,"flsc":0.84,"phl":60,"phr":160}`.
 - Si pide "más vida": sumar `vibrance=intensity=0.35,eq=saturation=1.16:contrast=1.06:gamma=0.97` (versión B) o la suave `vibrance=intensity=0.18,eq=saturation=1.08:contrast=1.03:gamma=0.98` (A). Cuidar que la piel no se ponga naranja.
 
 ## Paso 3 — Subtítulos (el spec)
@@ -59,6 +59,12 @@ Animación (ya está en la plantilla):
 - Clave: **letra por letra**, cada letra 0,3 s con fade + desenfoque y sube 26 px (desfase ≤ 35 ms entre letras).
 - Mientras está, la frase flota hacia arriba muy despacio. Sale con fade + desenfoque mientras entra la siguiente (0,25 s), sin corte seco.
 - Dos alturas alternadas (`y`, por defecto 1040 / 1120 px). Si tapa la boca, bajar con `"y": [1130, 1210]`.
+
+### Zonas que tapa Instagram (revisar SIEMPRE antes de exportar)
+En 1080×1920, Instagram tapa: arriba 0–200 px (título "Reels" y cámara), abajo 1500–1920 px (usuario, texto del reel y audio) y a la derecha x > 940 entre y 1000–1650 (botones de me gusta, comentar, compartir). Los subtítulos tienen que quedar enteros entre y 1100 y 1500 y entre x 60 y 920:
+- en selfie con la cara grande: `"y": [1130, 1185]` y en `"pos"`: `"phl": 60, "phr": 160` (margen derecho para no chocar con los botones);
+- íconos, gráficos y cadenas arriba de la cabeza, empezando en y ≥ 150.
+Para revisarlo: sacar fotos sueltas de las frases más largas y pintar esas tres zonas encima (ver `trabajo/reels-extra/zonas de Instagram.jpg`).
 
 ## Paso 4 — Blanco y negro
 - Se activa solo en `neg`, `white` y `bw: true`: desde la palabra clave hasta 1,2 s después.
