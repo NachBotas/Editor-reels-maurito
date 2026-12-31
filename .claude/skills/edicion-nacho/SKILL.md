@@ -30,7 +30,8 @@ Todo lo que Nacho aprobó en diciembre de 2026, punto por punto. Seguirlo tal cu
 - **Aprobado:** `scripts/grade_dlog.sh` ("grade 7"): curva para D-Log, saturación 1,3, balance apenas cálido en medios y luces, viñeta suave. Natural, nada dramático. No usar el look "cine teal" (a Nacho no le gustó).
 - **Selfie de celular (Rec.709, luz cálida de interior):** `GRADE=grade_selfie.sh python3 scripts/build_base.py ...` (baja un poco el amarillo de la lámpara, contraste y vida leves). En selfie el zoom va muy leve (`"zoom": [[1.0,1.015],[1.045,1.06]]`), con cortes extra de encuadre cada 2–3 s en vez de zoom, y los textos más abajo (`"y": [1360,1430]`) porque la cara queda más grande.
 - **"Cine suave" (aprobado dic 2026, el que Nacho pide ahora):** `GRADE=grade_cine_suave.sh` — solo corrección: un poco más de intensidad, altas luces un poco más bajas y orange-teal apenas. Con luz de lámpara muy cálida ya viene sin calentar los medios para que la piel no se ponga naranja. Nada de suavizar la piel.
-- **Selfie con la cabeza alta en el cuadro:** si los íconos o gráficos tapan el pelo, subirlos y achicarlos (íconos `top: 140` a escala 0,8; gráficos `top: 120` a escala 0,74). Ejemplo en el reel EXTRA (dic 2026).
+- **"Cine pastel" (lo último que pidió, dic 2026: "más cinematográfico, más pastel, que no sea tan digital"):** `GRADE=grade_pastel.sh` — negros apenas lavados, luces que caen suave, color un poco más apagado, sombras frías / luces cálidas apenas, una pizca de desenfoque (le saca lo filoso del celular) y grano fino. Es el look por defecto para los reels de Nacho desde el EXTRA.
+- **Selfie con la cabeza alta en el cuadro:** si los íconos, gráficos o cadenas tapan el pelo, subirlos y achicarlos con `"pos"` en el spec: `{"ictop":140,"icsc":0.8,"gtop":120,"gsc":0.74,"fltop":130,"flsc":0.9}`.
 - Si pide "más vida": sumar `vibrance=intensity=0.35,eq=saturation=1.16:contrast=1.06:gamma=0.97` (versión B) o la suave `vibrance=intensity=0.18,eq=saturation=1.08:contrast=1.03:gamma=0.98` (A). Cuidar que la piel no se ponga naranja.
 
 ## Paso 3 — Subtítulos (el spec)
@@ -51,7 +52,7 @@ Colores (sólidos, nunca degradé, con brillo suave del mismo color):
 | Negativo: lo que NO, riesgo, errores | `neg: true` | rojo `#ff3b30` (+ golpe hit_shattered) |
 | El momento clave ("escuchá esto"), uno por video | `white: true` | blanco (+ riser y deep_woosh) |
 
-Letra: **Nimbus Sans** (clon gratis de Helvetica; `apt-get install fonts-urw-base35`). Línea chica: itálica regular blanca, máx. 64 px (se achica sola si es larga). Clave: Bold Italic, máx. 225 px (se achica según el largo). No usar blanco sobre remera blanca.
+Letra: **Nimbus Sans** (clon gratis de Helvetica; `apt-get install fonts-urw-base35`). Línea chica: itálica regular blanca, máx. 72 px (se achica sola si es larga). Clave: Bold Italic, máx. 245 px (se achica según el largo). Nacho pidió letra un poco más grande (dic 2026): claves cortas, de 1-2 palabras, para que salgan grandes. No usar blanco sobre remera blanca.
 
 Animación (ya está en la plantilla):
 - Línea chica: **palabra por palabra al ritmo en que la dice** (repartidas entre `a` y `k`), cada palabra con fade + desenfoque en 0,4 s, entrando desde abajo o desde arriba (alterna por frase). Nunca aparece toda junta y quieta.
@@ -66,6 +67,7 @@ Animación (ya está en la plantilla):
 
 ## Paso 5 — Íconos y gráficos (arriba de la cabeza, tarjetas de vidrio)
 - **Íconos:** `"ic": ["laptop", "wifi-high"]` (1 a 3) en la frase; opcional `"ict"` = segundo en que entran (por defecto con la clave). Entran con pop suave + desenfoque y se van con la frase. **Pocos: 5–7 íconos por video** (Nacho: "te abusaste de la cantidad de íconos"), solo en las ideas más visuales; nunca dos frases seguidas con ícono.
+- **Cadenas de íconos (`"flows"` en el spec, lo que más le gustó a Nacho para "que los recursos acompañen lo que digo"):** íconos que aparecen al ritmo de lo que dice, unidos por una línea con flecha que se dibuja; la fila se mantiene centrada mientras crece. Sirve para explicar un proceso ("la empresa → me trae interesados → los asesoro → comisión") o una cuenta ("US$2.000 → 10% → US$200"). Con `"x": true` cada ícono se tacha en rojo y van sin línea: para listas de lo que NO ("sin call center, sin llamar a desconocidos, sin perseguir a nadie"). Formato: `{"a": inicio, "end": fin, "nodes": [{"ic": "buildings", "t": seg, "label": "empresa"}, ...], "link": true, "col": "pos|neg|base"}`. 3-4 cadenas por video reemplazan los íconos sueltos y las barras de esos tramos (no mezclar en el mismo momento).
 - **Gráficos** (`"g"`), 3–4 por video en los momentos de plata o resultados:
   - Línea que sube (verde) con contador opcional: `{"type":"line","dir":"up","label":"por mes","to":6000,"pre":"US$"}`.
   - Línea que baja (roja), para riesgo o pérdida: `{"type":"line","dir":"down","label":"trading / e-commerce"}`.

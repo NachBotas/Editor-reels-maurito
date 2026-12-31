@@ -34,7 +34,7 @@ const PH: P[] = [
   {a: 4.47, top: 'el momento clave', key: 'en blanco', k: 4.95, y: 1120, white: true},
 ];
 
-const SMALL: React.CSSProperties = {fontFamily: 'Nimbus Sans', fontWeight: 400, fontStyle: 'italic', fontSize: 64, color: '#fff', letterSpacing: -1.2, textShadow: '0 2px 12px rgba(0,0,0,0.35)', whiteSpace: 'nowrap'};
+const SMALL: React.CSSProperties = {fontFamily: 'Nimbus Sans', fontWeight: 400, fontStyle: 'italic', fontSize: 72, color: '#fff', letterSpacing: -1.2, textShadow: '0 2px 12px rgba(0,0,0,0.35)', whiteSpace: 'nowrap'};
 // 'cristal' fills: light top -> saturated -> deep, like glass. Blue = the idea, red = the negative
 const CRISTAL = 'linear-gradient(180deg, #f2fbff 0%, #9fe3ff 28%, #3fb2f2 55%, #1767c9 82%, #3d8fe0 100%)';
 // solid colors (Nacho: no gradient), with a soft glow of the same color
@@ -61,7 +61,7 @@ const Icons: React.FC<{p: P; t: number; end: number}> = ({p, t, end}) => {
   const x = Easing.in(Easing.sin)(lin(t, end - 0.02, end - 0.02 + EXIT));
   const col = p.white ? '255,255,255' : p.neg ? '255,70,55' : p.pos ? '50,210,120' : '55,150,240';
   const n = p.ic.length; const box = n > 2 ? 175 : n > 1 ? 200 : 230;
-  return <div style={{position: 'absolute', left: 0, right: 0, top: 250, display: 'flex', justifyContent: 'center', gap: 28, opacity: 1 - x, filter: `blur(${x * 14}px)`}}>
+  return <div style={{position: 'absolute', left: 0, right: 0, top: ICTOP, display: 'flex', justifyContent: 'center', gap: 28, transform: `scale(${ICSC})`, transformOrigin: '50% 0%', opacity: 1 - x, filter: `blur(${x * 14}px)`}}>
     {p.ic.map((name, j) => {
       const st = at - 0.12 + j * 0.12; const q = lin(t, st, st + 0.45); const e = Easing.out(Easing.back(1.6))(q);
       return <div key={j} style={{width: box, height: box, borderRadius: box * 0.26, background: 'rgba(255,255,255,0.13)', backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)',
@@ -70,6 +70,48 @@ const Icons: React.FC<{p: P; t: number; end: number}> = ({p, t, end}) => {
         <svg viewBox="0 0 256 256" width={box * 0.56} height={box * 0.56} fill="#fff" style={{filter: `drop-shadow(0 0 14px rgba(${col},0.85))`}} dangerouslySetInnerHTML={{__html: ICONS[name] || ''}} />
       </div>;
     })}
+  </div>;
+};
+
+// ===== CADENA DE ÍCONOS (flows): íconos que aparecen al ritmo de lo que dice, unidos por una línea que se dibuja =====
+// Nacho: "que los recursos acompañen lo que uno dice... el ícono, una lineita y que se conecte". x: true = tachado en rojo (lo que NO).
+const ICTOP = 250, ICSC = 1, GTOP = 165, GSC = 1, FLTOP = 200, FLSC = 1;
+type FN = {ic: string; t: number; label?: string; x?: boolean};
+type FLw = {a: number; end: number; nodes: FN[]; link?: boolean; col?: string};
+const FL: FLw[] = [];
+const Flow: React.FC<{f: FLw; t: number}> = ({f, t}) => {
+  if (t < f.a - 0.2 || t > f.end + EXIT) return null;
+  const x = Easing.in(Easing.sin)(lin(t, f.end, f.end + EXIT));
+  const n = f.nodes.length; const box = n > 3 ? 170 : 195; const gap = n > 3 ? 70 : 96;
+  // la fila se mantiene centrada mientras van apareciendo los íconos (se corre suave hacia la izquierda con cada uno nuevo)
+  const vis = f.nodes.reduce((v, nd) => v + io(lin(t, nd.t - 0.35, nd.t + 0.15)), 0);
+  const W = n * box + (n - 1) * gap;
+  const rgb = f.col === 'neg' ? '255,70,55' : f.col === 'pos' ? '50,210,120' : '55,150,240';
+  const C = f.col === 'neg' ? SOLID_NEG : f.col === 'pos' ? SOLID_POS : SOLID;
+  return <div style={{position: 'absolute', left: 0, right: 0, top: FLTOP, display: 'flex', justifyContent: 'center', transform: `scale(${FLSC})`, transformOrigin: '50% 0%', opacity: 1 - x, filter: `blur(${x * 14}px)`}}>
+    <div style={{position: 'relative', width: W, height: box + 70, transform: `translateX(${(n - Math.max(1, vis)) * (box + gap) / 2}px)`}}>
+      {f.link !== false && f.nodes.slice(1).map((nd, j) => {
+        const p = out(lin(t, nd.t - 0.5, nd.t - 0.08)); const x0 = j * (box + gap) + box + 12, x1 = (j + 1) * (box + gap) - 12, L = x1 - x0;
+        if (p <= 0) return null;
+        return <svg key={'l' + j} style={{position: 'absolute', left: x0, top: box / 2 - 14, overflow: 'visible'}} width={L} height={28}>
+          <line x1={0} y1={14} x2={L * p} y2={14} stroke={C} strokeWidth={6} strokeLinecap="round" style={{filter: `drop-shadow(0 0 8px rgba(${rgb},0.9))`}} />
+          {p > 0.9 && <path d={`M${L - 13},3 L${L},14 L${L - 13},25`} fill="none" stroke={C} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" opacity={(p - 0.9) * 10} />}
+        </svg>;
+      })}
+      {f.nodes.map((nd, j) => {
+        const q = lin(t, nd.t - 0.12, nd.t + 0.33); const e = Easing.out(Easing.back(1.6))(q);
+        const sx = out(lin(t, nd.t + 0.2, nd.t + 0.5)); const cr = nd.x ? '255,70,55' : rgb;
+        return <div key={j} style={{position: 'absolute', left: j * (box + gap), top: 0, width: box, display: 'flex', flexDirection: 'column', alignItems: 'center',
+          opacity: Math.min(1, q * 1.6), transform: `translateY(${(1 - e) * 40}px) scale(${0.7 + 0.3 * e})`, filter: `blur(${(1 - Math.min(1, q * 1.4)) * 10}px)`}}>
+          <div style={{position: 'relative', width: box, height: box, borderRadius: box * 0.26, background: 'rgba(255,255,255,0.13)', backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)',
+            border: '1.5px solid rgba(255,255,255,0.32)', boxShadow: `0 18px 48px rgba(0,0,0,0.28), 0 0 40px rgba(${cr},0.25)`, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+            <svg viewBox="0 0 256 256" width={box * 0.56} height={box * 0.56} fill="#fff" style={{filter: `drop-shadow(0 0 14px rgba(${cr},0.85))`, opacity: nd.x ? 1 - 0.35 * sx : 1}} dangerouslySetInnerHTML={{__html: ICONS[nd.ic] || ''}} />
+            {nd.x && sx > 0 && <svg style={{position: 'absolute', left: 0, top: 0}} width={box} height={box}><line x1={box * 0.2} y1={box * 0.2} x2={box * (0.2 + 0.6 * sx)} y2={box * (0.2 + 0.6 * sx)} stroke={SOLID_NEG} strokeWidth={11} strokeLinecap="round" style={{filter: 'drop-shadow(0 0 8px rgba(255,70,55,0.9))'}} /></svg>}
+          </div>
+          {nd.label && <div style={{fontFamily: 'Nimbus Sans', fontWeight: 700, fontSize: 40, color: '#fff', marginTop: 14, letterSpacing: -0.6, whiteSpace: 'nowrap', textShadow: '0 2px 12px rgba(0,0,0,0.45)'}}>{nd.label}</div>}
+        </div>;
+      })}
+    </div>
   </div>;
 };
 
@@ -111,7 +153,7 @@ const Graph: React.FC<{p: P; t: number; end: number}> = ({p, t, end}) => {
       </div>; })}
     </div>;
   }
-  return <div style={{position: 'absolute', left: 0, right: 0, top: 165, display: 'flex', justifyContent: 'center', opacity: (1 - x) * Math.min(1, qi * 1.6), filter: `blur(${x * 14 + (1 - Math.min(1, qi * 1.4)) * 10}px)`}}>
+  return <div style={{position: 'absolute', left: 0, right: 0, top: GTOP, display: 'flex', justifyContent: 'center', transform: `scale(${GSC})`, transformOrigin: '50% 0%', opacity: (1 - x) * Math.min(1, qi * 1.6), filter: `blur(${x * 14 + (1 - Math.min(1, qi * 1.4)) * 10}px)`}}>
     <div style={{width: W + 70, padding: '26px 35px 24px', borderRadius: 46, background: 'rgba(255,255,255,0.13)', backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)', border: '1.5px solid rgba(255,255,255,0.32)',
       boxShadow: `0 18px 48px rgba(0,0,0,0.28), 0 0 40px rgba(${rgb},0.22)`, transform: `translateY(${(1 - ei) * 40}px) scale(${0.8 + 0.2 * ei})`}}>
       <div style={{display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 10}}>
@@ -157,16 +199,16 @@ const Phrase: React.FC<{p: P; t: number; front?: boolean; end: number}> = ({p, t
   const x = Easing.in(Easing.sin)(lin(t, end - 0.02, end - 0.02 + EXIT));
   const drift = -14 * io(lin(t, p.a, end + EXIT)); // slow float up while on screen
   const vis = (_f: boolean): React.CSSProperties => ({visibility: front ? 'hidden' : 'visible'});
-  const size = Math.min(225, Math.round(720 / (p.key.length * 0.56)));
+  const size = Math.min(245, Math.round(800 / (p.key.length * 0.56)));
   const keyStyle: React.CSSProperties = p.white
     ? {fontFamily: 'Nimbus Sans', fontWeight: 700, color: '#fff', textShadow: '0 6px 30px rgba(0,0,0,0.35)'}
     : {fontFamily: 'Nimbus Sans', fontWeight: 700, fontStyle: 'italic', color: 'transparent'}; // color goes per letter
   return <div style={{position: 'absolute', left: 60, right: 60, top: p.y, opacity: 1 - x, filter: `blur(${x * 18}px)`, transform: `translateY(${drift - x * 70}px)`, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
-    {p.top && <div style={{...SMALL, fontSize: Math.min(64, Math.round(1750 / Math.max(1, p.top.length))), ...vis(false), alignSelf: 'flex-start', marginLeft: 40, marginBottom: -size * 0.22, position: 'relative', zIndex: 2}}>{words(p.top, t, p.a - 0.05, p.k - 0.15, PH.indexOf(p) % 2 ? -1 : 1)}</div>}
+    {p.top && <div style={{...SMALL, fontSize: Math.min(72, Math.round(1900 / Math.max(1, p.top.length))), ...vis(false), alignSelf: 'flex-start', marginLeft: 40, marginBottom: -size * 0.22, position: 'relative', zIndex: 2}}>{words(p.top, t, p.a - 0.05, p.k - 0.15, PH.indexOf(p) % 2 ? -1 : 1)}</div>}
     {t >= p.k - 0.05 && <div style={{...vis(false), filter: ` ${p.white ? 'drop-shadow(0 0 26px rgba(255,255,255,0.3))' : p.neg ? 'drop-shadow(0 4px 14px rgba(40,5,5,0.3)) drop-shadow(0 0 34px rgba(255,70,55,0.45))' : p.pos ? 'drop-shadow(0 4px 14px rgba(5,35,15,0.3)) drop-shadow(0 0 34px rgba(50,210,120,0.45))' : 'drop-shadow(0 4px 14px rgba(5,20,45,0.3)) drop-shadow(0 0 34px rgba(55,150,240,0.45))'}`}}>
       <div style={{...keyStyle, fontSize: size, lineHeight: 1.02, letterSpacing: -size * 0.055, whiteSpace: 'nowrap', padding: '0 0.08em'}}>{[...p.key].map((c, j, arr) => { const st = p.k - 0.04 + j * Math.min(0.035, 0.32 / arr.length); const q = out(lin(t, st, st + 0.3)); return <span key={j} style={{display: 'inline-block', whiteSpace: 'pre', color: p.white ? '#fff' : p.neg ? SOLID_NEG : p.pos ? SOLID_POS : SOLID, opacity: q, filter: `blur(${(1 - q) * 14}px)`, transform: `translateY(${(1 - q) * 26}px)`}}>{c}</span>; })}</div>
     </div>}
-    {p.bot && p.b !== undefined && t >= p.b - 0.03 && <div style={{...SMALL, fontSize: Math.min(64, Math.round(1750 / Math.max(1, p.bot.length))), ...vis(true), alignSelf: 'flex-end', marginRight: 40, marginTop: -size * 0.02, position: 'relative', zIndex: 2}}>{words(p.bot, t, p.b - 0.03, p.b - 0.03 + 0.24 * p.bot.split(' ').length, PH.indexOf(p) % 2 ? 1 : -1)}</div>}
+    {p.bot && p.b !== undefined && t >= p.b - 0.03 && <div style={{...SMALL, fontSize: Math.min(72, Math.round(1900 / Math.max(1, p.bot.length))), ...vis(true), alignSelf: 'flex-end', marginRight: 40, marginTop: -size * 0.02, position: 'relative', zIndex: 2}}>{words(p.bot, t, p.b - 0.03, p.b - 0.03 + 0.24 * p.bot.split(' ').length, PH.indexOf(p) % 2 ? 1 : -1)}</div>}
   </div>;
 };
 
@@ -224,6 +266,7 @@ export const Main: React.FC = () => {
     <AbsoluteFill>{live.map(i => <Shots key={'s' + i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 9999} />)}</AbsoluteFill>
     <AbsoluteFill>{live.map(i => <Graph key={'g' + i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 9999} />)}</AbsoluteFill>
     <AbsoluteFill>{live.map(i => <Icons key={'i' + i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 9999} />)}</AbsoluteFill>
+    <AbsoluteFill>{FL.map((f, i) => <Flow key={'fl' + i} f={f} t={t} />)}</AbsoluteFill>
     {/* text sits between the background and the person */}
     <AbsoluteFill>{live.map(i => <Phrase key={i} p={PH[i]} t={t} end={i + 1 < PH.length ? PH[i + 1].a : 9999} />)}</AbsoluteFill>
     {/* the line below the keyword goes in front, so the head never hides it */}

@@ -69,7 +69,7 @@ s = s.replace("    <Audio src={staticFile('voz.wav')} />", f"""    <Audio src={{
     <Audio src={{staticFile('musica.mp3')}} startFrom={{{int(mf * 30)}}} volume={{(f: number) => {mv} * Math.min(1, f / 20, ({int(T * 30)} - f) / 30)}} />""")
 # icons: inline the Phosphor 'fill' SVG bodies the spec uses
 icd = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'iconos')
-used = sorted({n for p in sp['ph'] + [sp.get('hook') or {}] for n in p.get('ic', [])})
+used = sorted({n for p in sp['ph'] + [sp.get('hook') or {}] for n in p.get('ic', [])} | {nd['ic'] for f in sp.get('flows', []) for nd in f['nodes']})
 body = {}
 for n in used:
     svg = open(os.path.join(icd, n + '.svg')).read()
@@ -100,6 +100,14 @@ if hk:
         for k2 in ('g', 'ic', 'img'):
             if hk.get(k2): h[k2] = hk[k2]
         s = s.replace("const HOOK: any[] = [];", "const HOOK: any[] = [" + json.dumps(h, ensure_ascii=False) + "];")
+# cadenas de íconos: sp['flows'] = [{"a", "end", "nodes": [{"ic", "t", "label", "x"}], "link": true, "col": "pos|neg"}]
+if sp.get('flows'):
+    s = s.replace("const FL: FLw[] = [];", "const FL: FLw[] = " + json.dumps(sp['flows'], ensure_ascii=False) + ";")
+# posición/escala de íconos, gráficos y cadenas (selfie con la cabeza alta: subirlos y achicarlos)
+pos = sp.get('pos', {})
+s = s.replace("const ICTOP = 250, ICSC = 1, GTOP = 165, GSC = 1, FLTOP = 200, FLSC = 1;",
+              "const ICTOP = %s, ICSC = %s, GTOP = %s, GSC = %s, FLTOP = %s, FLSC = %s;" % tuple(pos.get(k, d) for k, d in
+              (('ictop', 250), ('icsc', 1), ('gtop', 165), ('gsc', 1), ('fltop', 200), ('flsc', 1))))
 s = s.replace("const BR: BRc[] = [];", "const BR: BRc[] = [\n" + "\n".join(brs) + "\n];")
 s = s.replace("const ICONS: Record<string, string> = {};", "const ICONS: Record<string, string> = " + json.dumps(body) + ";")
 open(out, 'w').write(s)
